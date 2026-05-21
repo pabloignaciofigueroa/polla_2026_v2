@@ -15,11 +15,12 @@ import { MATCHES } from "@data/worldcup/matches";
 
 interface Props {
   children: ReactNode;
+  compact?: boolean;
 }
 
 const TOTAL = MATCHES.length;
 
-export default function StatsLockGate({ children }: Props) {
+export default function StatsLockGate({ children, compact = false }: Props) {
   const [hydrated, setHydrated] = useState(false);
   const isLocked = usePredictionStore((s) => s.isLocked);
   const confirmedAt = usePredictionStore((s) => s.confirmedAt);
@@ -39,7 +40,11 @@ export default function StatsLockGate({ children }: Props) {
   const pct = Math.min(100, Math.round((filled / TOTAL) * 100));
 
   return (
-    <section className="stats-gate" data-locked="true" aria-live="polite">
+    <section
+      className={`stats-gate${compact ? " stats-gate--compact" : ""}`}
+      data-locked="true"
+      aria-live="polite"
+    >
       <div className="stats-gate__lock" aria-hidden="true">🔒</div>
 
       <p className="stats-gate__eyebrow">estadísticas bloqueadas</p>
@@ -193,6 +198,16 @@ export default function StatsLockGate({ children }: Props) {
           padding-bottom: 2px;
         }
         .stats-gate__link:hover { color: #fff; }
+        .stats-gate--compact {
+          min-height: 100%;
+          padding: clamp(1.25rem, 3vw, 2rem);
+        }
+        .stats-gate--compact .stats-gate__title {
+          font-size: clamp(2rem, 4vw, 3rem);
+        }
+        .stats-gate--compact .stats-gate__list {
+          grid-template-columns: 1fr;
+        }
       `}</style>
     </section>
   );

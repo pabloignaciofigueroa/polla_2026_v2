@@ -1,5 +1,4 @@
-import { Component, lazy, Suspense, type ReactNode } from "react";
-import TrophyFallback from "./TrophyFallback";
+import { Component, lazy, Suspense, useEffect, type ReactNode } from "react";
 
 /**
  * F07 — Wrapper de seguridad para la copa 3D del hero.
@@ -16,6 +15,16 @@ import TrophyFallback from "./TrophyFallback";
 
 const LazyTrophyScene = lazy(() => import("./TrophyScene"));
 
+function TrophySceneReady() {
+  useEffect(() => {
+    const root = document.querySelector(".view-home__trophy");
+    root?.classList.add("is-3d-ready");
+    return () => root?.classList.remove("is-3d-ready");
+  }, []);
+
+  return <LazyTrophyScene />;
+}
+
 class TrophyErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
@@ -30,7 +39,7 @@ class TrophyErrorBoundary extends Component<{ children: ReactNode }, { failed: b
   }
 
   render() {
-    if (this.state.failed) return <TrophyFallback />;
+    if (this.state.failed) return null;
     return this.props.children;
   }
 }
@@ -51,14 +60,14 @@ function prefersReducedMotion(): boolean {
 }
 
 export default function TrophySceneSafe() {
-  if (typeof window === "undefined") return <TrophyFallback />;
-  if (prefersReducedMotion()) return <TrophyFallback />;
-  if (!supportsWebGL()) return <TrophyFallback />;
+  if (typeof window === "undefined") return null;
+  if (prefersReducedMotion()) return null;
+  if (!supportsWebGL()) return null;
 
   return (
     <TrophyErrorBoundary>
-      <Suspense fallback={<TrophyFallback />}>
-        <LazyTrophyScene />
+      <Suspense fallback={null}>
+        <TrophySceneReady />
       </Suspense>
     </TrophyErrorBoundary>
   );

@@ -224,12 +224,12 @@ export default function ProgressBlocks({ step, onStepChange }: Props) {
 
       <style>{`
         .progress-blocks {
-          padding: var(--sp-4) var(--sp-5);
+          padding: var(--sp-3) var(--sp-4);
           background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0));
           border-bottom: 1px solid rgba(255,255,255,0.05);
           border-radius: var(--r-md);
-          display: flex; flex-direction: column; gap: var(--sp-3);
-          margin-bottom: var(--sp-4);
+          display: flex; flex-direction: column; gap: var(--sp-2);
+          margin-bottom: var(--sp-2);
         }
         .progress-blocks__topline {
           display: flex; justify-content: space-between; align-items: flex-end;
@@ -247,7 +247,7 @@ export default function ProgressBlocks({ step, onStepChange }: Props) {
         }
         .progress-blocks__big {
           font-family: var(--font-display);
-          font-size: 2.2rem;
+          font-size: 1.9rem;
           line-height: 1;
           color: var(--pred-accent, #ffd166);
         }
@@ -276,14 +276,14 @@ export default function ProgressBlocks({ step, onStepChange }: Props) {
         .progress-block { margin: 0; }
         .progress-block__btn {
           width: 100%;
-          padding: 0.7rem 0.85rem;
+          padding: 0.58rem 0.72rem;
           background: rgba(255, 255, 255, 0.04);
           border: 1px solid rgba(255, 255, 255, 0.08);
           border-radius: var(--r-md);
           display: grid;
           grid-template-columns: auto 1fr auto;
           column-gap: 0.55rem;
-          row-gap: 4px;
+          row-gap: 3px;
           align-items: center;
           text-align: left;
           color: inherit;
@@ -316,7 +316,7 @@ export default function ProgressBlocks({ step, onStepChange }: Props) {
         }
         .progress-block__label {
           font-family: var(--font-display);
-          font-size: 1.05rem;
+          font-size: 0.96rem;
           line-height: 1;
           letter-spacing: 0.02em;
           text-transform: uppercase;
@@ -324,7 +324,7 @@ export default function ProgressBlocks({ step, onStepChange }: Props) {
         }
         .progress-block__status {
           font-family: var(--font-mono);
-          font-size: 0.7rem;
+          font-size: 0.64rem;
           letter-spacing: 0.06em;
           text-transform: uppercase;
         }
@@ -336,7 +336,7 @@ export default function ProgressBlocks({ step, onStepChange }: Props) {
         }
         .progress-block__bar {
           grid-column: 1 / -1;
-          height: 6px;
+          height: 5px;
           border-radius: 3px;
           background: rgba(255, 255, 255, 0.06);
           overflow: hidden;

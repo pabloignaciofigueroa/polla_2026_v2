@@ -14,55 +14,81 @@ import FlagRibbon from "@components/common/FlagRibbon.astro";
 
   <div class="view-estadisticas__inner">
     <header class="view-estadisticas__hero">
-      <p class="view-estadisticas__eyebrow">Centro de datos · Sección madre</p>
-      <h1 class="view-estadisticas__title">Estadisticas</h1>
-      <p class="view-estadisticas__subtitle">
-        Toda la data en un solo lugar: tus marcadores, los de la comunidad,
-        ranking y tendencias. Se desbloquea cuando bloquees tu cartón.
-      </p>
+      <p class="view-estadisticas__eyebrow">Seccion madre · Data center</p>
+      <div class="view-estadisticas__hero-row">
+        <div>
+          <h1 class="view-estadisticas__title">Estadisticas</h1>
+          <p class="view-estadisticas__subtitle">
+            Ver otros se fusiona aqui. Una sola pantalla para comparar, leer tendencias y revisar ranking.
+          </p>
+        </div>
+        <span class="view-estadisticas__unlock-chip">Anti-copia activo</span>
+      </div>
     </header>
 
-    <div class="stats-friendly-strip">
-      <div class="stats-friendly-card">
-        <strong>1</strong>
-        <span>Mira quien aparece mejor parado.</span>
-      </div>
-      <div class="stats-friendly-card">
-        <strong>X</strong>
-        <span>Detecta partidos cerrados o con empate probable.</span>
-      </div>
-      <div class="stats-friendly-card">
-        <strong>2</strong>
-        <span>Elige si confias en la estadistica o en tu corazonada.</span>
-      </div>
+    <nav class="stats-tabs" aria-label="Vistas de estadisticas">
+      <a href="#resumen" class="stats-tabs__tab is-active">Resumen</a>
+      <a href="#comparar" class="stats-tabs__tab">Comparar</a>
+      <a href="#tendencias" class="stats-tabs__tab">Tendencias</a>
+      <a href="#elegidas" class="stats-tabs__tab">Predicciones mas elegidas</a>
+      <a href="#ranking" class="stats-tabs__tab">Ranking</a>
+    </nav>
+
+    <div class="stats-cloud-grid" id="resumen">
+      <section class="stats-cloud-card stats-cloud-card--main" id="comparar">
+        <header class="stats-cloud-card__head">
+          <div>
+            <span class="stats-cloud-card__eyebrow">Estado desbloqueado</span>
+            <h2>Tu carton vs comunidad</h2>
+          </div>
+          <span class="data-panel__status">12 / 14 cartones bloqueados</span>
+        </header>
+
+        <StatsLockGate compact client:load>
+          <DataCenterIsland client:load />
+
+          <div class="stats-data-stack" id="elegidas">
+            <div class="data-panel">
+              <div class="data-panel__header">
+                <span class="data-panel__title">Predicciones de los demas</span>
+                <span class="data-panel__status">desbloqueado</span>
+              </div>
+              <OtherPredictionsTable client:load />
+            </div>
+
+            <div class="data-panel" id="ranking">
+              <div class="data-panel__header">
+                <span class="data-panel__title">Ranking en tiempo real</span>
+                <span class="data-panel__status">live</span>
+              </div>
+              <RankingIsland client:load />
+            </div>
+          </div>
+        </StatsLockGate>
+      </section>
+
+      <aside class="stats-cloud-card stats-cloud-card--locked">
+        <span class="stats-cloud-card__eyebrow">Estado bloqueado</span>
+        <h2>Primero apuesta. Despues miras.</h2>
+        <p>
+          Las estadisticas sensibles se abren cuando confirmas tu carton. Asi nadie copia antes de jugar.
+        </p>
+        <ul class="stats-lock-list">
+          <li>Predicciones de otros 13 cartones</li>
+          <li>Tendencias comunidad</li>
+          <li>Ranking global</li>
+          <li>Mapa de Lone Wolf</li>
+        </ul>
+        <div class="stats-cloud-actions">
+          <a href="/predicciones" class="stats-cloud-cta">Ir a predicciones</a>
+          <a href="/reglas" class="stats-cloud-link">Ver reglas</a>
+        </div>
+      </aside>
     </div>
 
-    <AutoFillExplanation />
-
-    <!--
-      F02 · Sección madre: todo lo que antes vivía en /ranking ("Ver otros")
-      ahora se renderiza aquí dentro del gate. /ranking sigue existiendo
-      como ruta interna por compatibilidad, pero ya no aparece en el header.
-    -->
-    <StatsLockGate client:load>
-      <DataCenterIsland client:load />
-
-      <div class="data-panel">
-        <div class="data-panel__header">
-          <span class="data-panel__title">Predicciones de los demás</span>
-          <span class="data-panel__status">desbloqueado</span>
-        </div>
-        <OtherPredictionsTable client:load />
-      </div>
-
-      <div class="data-panel">
-        <div class="data-panel__header">
-          <span class="data-panel__title">Ranking en tiempo real</span>
-          <span class="data-panel__status">live</span>
-        </div>
-        <RankingIsland client:load />
-      </div>
-    </StatsLockGate>
+    <section class="stats-reference" id="tendencias">
+      <AutoFillExplanation />
+    </section>
   </div>
 </section>
 

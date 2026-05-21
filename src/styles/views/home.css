@@ -12,9 +12,10 @@
   color: var(--ink);
   background:
     /* Halo dorado detrás de la copa (derecha) para hacerla saltar del fondo */
-    radial-gradient(ellipse 50% 60% at 75% 50%, rgba(255, 209, 102, 0.28) 0%, transparent 55%),
+    radial-gradient(ellipse 42% 58% at 75% 50%, rgba(255, 209, 102, 0.34) 0%, transparent 64%),
     /* Vignette + overlay verde-cancha que respeta la foto del estadio */
-    linear-gradient(90deg, rgba(3, 14, 8, 0.86) 0%, rgba(4, 26, 15, 0.42) 45%, rgba(8, 4, 2, 0.62) 100%),
+    radial-gradient(ellipse 42% 52% at 77% 50%, rgba(1, 6, 3, 0.86) 0%, rgba(1, 6, 3, 0.32) 48%, transparent 76%),
+    linear-gradient(90deg, rgba(3, 14, 8, 0.9) 0%, rgba(4, 26, 15, 0.64) 43%, rgba(8, 4, 2, 0.42) 100%),
     radial-gradient(ellipse at top, rgba(255, 209, 102, 0.18) 0%, transparent 58%),
     url("/backgrounds/inicio.avif") center / cover no-repeat,
     radial-gradient(ellipse at top, var(--bg-secondary) 0%, var(--bg-primary) 45%, #050808 100%);
@@ -83,8 +84,8 @@
   margin: 0 auto;
   padding: var(--sp-8) var(--content-padding-x) var(--sp-9);
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: var(--sp-8);
+  grid-template-columns: minmax(0, 0.95fr) minmax(420px, 0.85fr);
+  gap: clamp(2rem, 5vw, 5rem);
   align-items: center;
   min-height: calc(100dvh - var(--topbar-h));
 }
@@ -100,6 +101,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-5);
+  max-width: 680px;
+  position: relative;
+  z-index: 14;
 }
 
 .view-home__eyebrow {
@@ -288,11 +292,12 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: clamp(480px, 68vh, 720px);
-  max-width: 620px;
+  height: clamp(520px, 70vh, 760px);
+  max-width: 660px;
   margin: 0 auto;
   overflow: visible;
   z-index: 11;
+  pointer-events: none;
 }
 
 .view-home__trophy-canvas {
@@ -302,6 +307,35 @@
   height: 100%;
   z-index: 2;
   filter: drop-shadow(0 24px 60px rgba(255, 209, 102, 0.45));
+}
+
+.view-home__trophy-fallback,
+.view-home__trophy-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.view-home__trophy-fallback {
+  z-index: 1;
+  opacity: 0.98;
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 260ms var(--ease-out);
+}
+
+.view-home__trophy-scene {
+  z-index: 2;
+}
+
+.view-home__trophy-scene:empty {
+  display: none;
+}
+
+.view-home__trophy.is-3d-ready .view-home__trophy-fallback {
+  opacity: 0.22;
+  transform: scale(1.03);
 }
 
 /* Halo dorado expandido detrás de la copa para que destaque sobre el estadio */
@@ -433,4 +467,53 @@
 .view-home__stat-row strong {
   color: var(--accent);
   font-weight: 700;
+}
+
+@media (max-width: 980px) {
+  .view-home {
+    background:
+      linear-gradient(180deg, rgba(3, 14, 8, 0.88) 0%, rgba(4, 18, 10, 0.58) 42%, rgba(3, 10, 7, 0.9) 100%),
+      radial-gradient(ellipse 80% 44% at 50% 56%, rgba(255, 209, 102, 0.22), transparent 70%),
+      url("/backgrounds/inicio.avif") center / cover no-repeat,
+      radial-gradient(ellipse at top, var(--bg-secondary) 0%, var(--bg-primary) 45%, #050808 100%);
+  }
+
+  .view-home__inner {
+    padding-top: clamp(2rem, 8vh, 4rem);
+    padding-bottom: clamp(7rem, 18vh, 9rem);
+    gap: var(--sp-3);
+  }
+
+  .view-home__copy {
+    order: 1;
+  }
+
+  .view-home__trophy {
+    order: 2;
+    height: clamp(280px, 44vh, 420px);
+    max-width: min(92vw, 420px);
+  }
+
+  .view-home__actions {
+    position: relative;
+    z-index: 16;
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .view-home__title {
+    font-size: clamp(3rem, 18vw, 4.7rem);
+  }
+
+  .view-home__subtitle {
+    font-size: var(--fs-base);
+  }
+
+  .view-home__cta,
+  .view-home__secondary {
+    width: min(100%, 340px);
+    justify-content: center;
+    margin-inline: auto;
+  }
 }

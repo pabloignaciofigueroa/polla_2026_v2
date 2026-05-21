@@ -347,6 +347,72 @@ function SingleMatchPredictionPanel({ match }: { match: MatchEntry | null }) {
   );
 }
 
+function PredictionStatusPanel({
+  step,
+  filled,
+  totalMatches,
+  winnersFilled,
+  totalGroups,
+  selectedMatch,
+  locked,
+  allPredicted,
+}: {
+  step: GroupCode;
+  filled: number;
+  totalMatches: number;
+  winnersFilled: number;
+  totalGroups: number;
+  selectedMatch: MatchEntry | null;
+  locked: boolean;
+  allPredicted: boolean;
+}) {
+  const missingMatches = Math.max(0, totalMatches - filled);
+  const missingGroups = Math.max(0, totalGroups - winnersFilled);
+  const selectedInfo = selectedMatch ? formatDateTime(selectedMatch) : null;
+  const stadium = selectedMatch ? getStadium(selectedMatch.venueId) : null;
+  const insight = selectedMatch ? getMatchInsight(selectedMatch) : null;
+
+  return (
+    <aside className="prediction-sidecar" aria-label="Estado de predicciones">
+      <section className="prediction-sidecar__card prediction-sidecar__card--status">
+        <span className="prediction-sidecar__eyebrow">Estado</span>
+        <h3>{locked ? "Bloqueado" : allPredicted ? "Listo para bloquear" : "En progreso"}</h3>
+        <p>
+          Grupo {step}. Te faltan {missingMatches} marcadores y {missingGroups} grupos por clasificar.
+        </p>
+      </section>
+
+      <section className="prediction-sidecar__card">
+        <span className="prediction-sidecar__eyebrow">Checklist</span>
+        <ul className="prediction-checklist">
+          <li data-done={filled > 0}>Completar marcadores</li>
+          <li data-done={winnersFilled > 0}>Elegir 1° y 2°</li>
+          <li data-done={allPredicted}>Confirmar cartón</li>
+        </ul>
+      </section>
+
+      <section className="prediction-sidecar__card prediction-sidecar__card--warning">
+        <span className="prediction-sidecar__eyebrow">Ojo</span>
+        <strong>Una vez bloqueas, no editas.</strong>
+        <p>Si te equivocas, tendrás que pedir desbloqueo al admin por escrito.</p>
+      </section>
+
+      <section className="prediction-sidecar__card">
+        <span className="prediction-sidecar__eyebrow">Partido seleccionado</span>
+        {selectedMatch && selectedInfo && insight ? (
+          <div className="prediction-sidecar__match">
+            <strong>{insight.tone}</strong>
+            <span>{selectedInfo.date} · {selectedInfo.time}</span>
+            <span>{stadium ? `${stadium.name}, ${stadium.city}` : "Sede por confirmar"}</span>
+          </div>
+        ) : (
+          <p>Elige un partido para ver fecha, sede y contexto sin salir del flujo.</p>
+        )}
+      </section>
+    </aside>
+  );
+}
+
 export default function PredictionWizardIsland() {
   const characterId = usePredictionStore((s) => s.characterId);
   const participantId = usePredictionStore((s) => s.participantId);
@@ -355,6 +421,7 @@ export default function PredictionWizardIsland() {
   const confirmAll = usePredictionStore((s) => s.confirmAll);
   const filledCount = usePredictionStore((s) => s.filledCount);
   const predictions = usePredictionStore((s) => s.predictions);
+  const groupPredictions = usePredictionStore((s) => s.groupPredictions);
   const setMany = usePredictionStore((s) => s.setManyPredictions);
 
   const [step, setStep] = useState<Step>(characterId ? "A" : "character");
@@ -381,6 +448,10 @@ export default function PredictionWizardIsland() {
     [],
   );
   const filled = filledCount();
+  const winnersFilled = GROUP_CODES.filter((g) => {
+    const gp = groupPredictions[g];
+    return gp?.firstPlaceTeamId && gp?.secondPlaceTeamId;
+  }).length;
   const allPredicted = filled === totalMatches;
 
   function setGroupStep(next: GroupCode | "review") {
@@ -526,7 +597,6 @@ export default function PredictionWizardIsland() {
       {step !== "review" && group && (
         <>
           <div className="predictions-layout">
-            <MatchContextPanel match={selectedMatch} />
             <section className="prediction-workbench">
               <div className="prediction-workbench__toolbar">
                 <span>Partidos del grupo {step}</span>
@@ -549,6 +619,16 @@ export default function PredictionWizardIsland() {
               </details>
               <GroupWinnersPicker groupCode={step} />
             </section>
+            <PredictionStatusPanel
+              step={step as GroupCode}
+              filled={filled}
+              totalMatches={totalMatches}
+              winnersFilled={winnersFilled}
+              totalGroups={GROUP_CODES.length}
+              selectedMatch={selectedMatch}
+              locked={locked}
+              allPredicted={allPredicted}
+            />
           </div>
         </>
       )}

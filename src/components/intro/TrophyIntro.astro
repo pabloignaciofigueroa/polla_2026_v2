@@ -1,7 +1,4 @@
 ---
-// F07 — TrophySceneSafe envuelve la copa 3D con Suspense + ErrorBoundary
-// y respeta prefers-reduced-motion / WebGL desactivado. Si el modelo
-// falla, degrada al SVG dorado de TrophyFallback sin romper el hero.
 import TrophySceneSafe from "./TrophySceneSafe.tsx";
 import TrophyFallback from "./TrophyFallback.tsx";
 ---
@@ -9,10 +6,11 @@ import TrophyFallback from "./TrophyFallback.tsx";
 <div class="view-home__trophy">
   <div class="view-home__trophy-glow"></div>
   <div class="view-home__trophy-canvas">
-    <!-- Fallback SSR: visible hasta que React hidrate la isla. -->
-    <noscript>
-      <TrophyFallback client:only="react" />
-    </noscript>
-    <TrophySceneSafe client:only="react" />
+    <div class="view-home__trophy-fallback" aria-hidden="true">
+      <TrophyFallback />
+    </div>
+    <div class="view-home__trophy-scene" aria-hidden="true">
+      <TrophySceneSafe client:only="react" />
+    </div>
   </div>
 </div>
