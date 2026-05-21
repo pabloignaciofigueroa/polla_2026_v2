@@ -1,6 +1,40 @@
-<div style="padding: var(--sp-4); background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--r-md);">
-  <span style="font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--ls-mega); text-transform:uppercase; color: rgba(255,232,235,0.6);">Figuras a seguir</span>
-  <p style="margin-top: var(--sp-2); color: rgba(255,232,235,0.78);">
-    Próximamente: figura local + figura visitante con stats y foto.
-  </p>
+---
+/**
+ * F06 — KeyPlayerPanel ya no es un panel aparte: los jugadores viven
+ * dentro de MatchDayHero. Este componente queda como mini-tarjeta
+ * lateral con la "narrativa" del partido y los DTs.
+ */
+import { getFeaturedMatch } from "@data/worldcup/matches";
+import { getTeam } from "@data/worldcup/teams";
+import { getTeamInfo } from "@data/worldcup/teamInfo";
+import { getMatchInsight } from "@data/worldcup/matchInsights";
+
+const match = getFeaturedMatch();
+const home = getTeam(match.homeTeamId)!;
+const away = getTeam(match.awayTeamId)!;
+const homeInfo = getTeamInfo(home.id);
+const awayInfo = getTeamInfo(away.id);
+const insight = getMatchInsight(match);
+---
+
+<div class="match-narrative">
+  <span class="match-narrative__eyebrow">Lectura del partido</span>
+  <p class="match-narrative__copy">{insight.summary}</p>
+
+  <ul class="match-narrative__notes">
+    {insight.notes.slice(0, 3).map((note) => (
+      <li>{note}</li>
+    ))}
+  </ul>
+
+  <dl class="match-narrative__dts">
+    <div>
+      <dt>DT · {home.shortName}</dt>
+      <dd>{homeInfo.coach}</dd>
+    </div>
+    <div>
+      <dt>DT · {away.shortName}</dt>
+      <dd>{awayInfo.coach}</dd>
+    </div>
+  </dl>
 </div>

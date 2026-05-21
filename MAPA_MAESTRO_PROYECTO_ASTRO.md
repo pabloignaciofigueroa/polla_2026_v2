@@ -8,10 +8,13 @@
 
 ## Última actualización del mapa
 
-- **Fecha:** 2026-05-20
-- **Versión/carpeta analizada:** `polla v13` (commit inicial `651e760`)
-- **Estado:** primera versión del mapa (no existía previo).
-- **Cambios detectados desde mapa anterior:** N/A (primera generación).
+- **Fecha:** 2026-05-20 (revisión post-WOW)
+- **Versión/carpeta analizada:** `polla v13` (commit `f98f5cd` snapshot + aplicación de `polla_repo/CHANGES.md`).
+- **Estado:** mapa actualizado tras aplicar la "Revisión WOW" de Claude Design.
+- **Cambios detectados desde mapa anterior:**
+  - **Editados:** TopBar (8 entradas, sin "Ver otros"), Stats/Rules/MatchDay views, predictionStore (+`unlockForEdit`), TrophyIntro, MatchDayHero/Stadium/KeyPlayer, CharacterSelectIsland, PredictionWizardIsland, AdminPanelIsland, CSS reglas y partido-fecha, motion scripts.
+  - **Archivos nuevos:** `ResetRequestsPanel`, `RequestUnlockModal`, `ProgressBlocks`, `StatsLockGate`, `RulesBoard`, `TrophyFallback`, `TrophySceneSafe`, `resetRequestStore`, `keyPlayers`.
+  - **Huérfanos pendientes de limpieza:** `CharacterCard.astro`, `CharacterSheet.astro`, `PredictionLockNotice.astro`, `RankingGate.astro` (ya no se importan).
 - **Archivos clave para releer si la estructura cambia:** `src/pages/`, `src/components/views/`, `src/components/layout/TopBar.astro`, `src/data/equipos.ts`.
 
 ---
@@ -153,7 +156,7 @@ Todas las páginas usan `MainLayout` y delegan en un `*View.astro`. No hay rutas
 | `/reglas` | `src/pages/reglas.astro` | MainLayout | `reglas` | `RulesView` → `RulesCard` + `ScoringTable` + `LoneWolfExplainer` | `SCORING_RULES`, textos quemados |
 | `/estadisticas` | `src/pages/estadisticas.astro` | MainLayout | `estadisticas` | `StatsView` → `AutoFillExplanation` + `DataCenterIsland` | `mockOdds`, `oddsSnapshots` |
 | `/partido-fecha` | `src/pages/partido-fecha.astro` | MainLayout | `partido-fecha` | `MatchDayView` → Hero + Countdown + StadiumPanel + KeyPlayer + StadiumScene (3D) | `getFeaturedMatch()`, `STADIUMS`, `TEAM_INFO` |
-| `/ranking` | `src/pages/ranking.astro` | MainLayout | `ranking` | `RankingView` → `PodiumScene` (3D) + `RankingIsland` | `predictionStore`, `rankingEngine`, gate anti-copia |
+| `/ranking` | `src/pages/ranking.astro` | MainLayout | `ranking` | `RankingView` → `PodiumScene` (3D) + `RankingIsland` | `predictionStore`, `rankingEngine`. **⚠ Ruta interna**: tras la Revisión WOW ya NO aparece en el header. El contenido (podio + tabla otros + ranking) se renderiza también dentro de `/estadisticas` vía `StatsLockGate`. Se mantiene viva para compatibilidad de enlaces. |
 | `/admin` | `src/pages/admin.astro` | MainLayout | `admin` | `AdminView` → `AdminGateIsland` (React, 99L) | export JSON, results manager, sync mock |
 
 **`GameLayout.astro`** es un alias actual del MainLayout — reservado para futuras experiencias fullscreen (no se usa).
@@ -200,15 +203,15 @@ Cada `*View.astro` importa su propia CSS, sus componentes y dispara su `*Motion.
 
 | Sección | Carpeta | Archivos clave |
 |---|---|---|
-| Intro / Home | `components/intro/` | `TrophyIntro.astro`, `TrophyScene.tsx` (R3F, 127L), `ArcadeStartPanel.astro` |
+| Intro / Home | `components/intro/` | `TrophyIntro.astro` (wrapper minimal), **`TrophySceneSafe.tsx` 🆕** (lazy + ErrorBoundary + reduced-motion + WebGL detection), **`TrophyFallback.tsx` 🆕** (SVG dorado original), `TrophyScene.tsx` (R3F, 127L), `ArcadeStartPanel.astro` |
 | Equipos (álbum) | `components/equipos/` | `TeamCard.astro` (68L), `TeamGrid.astro`, `TeamDetailPanel.astro` (100L), `TeamMotionFrame.astro` (73L) |
-| Selección personaje | `components/character-select/` | `CharacterSelectIsland.tsx` (**420L** ⚠), `CharacterScreenIsland.tsx`, `CharacterCard.astro`, `CharacterSheet.astro`, `CharacterConfirmModal.tsx` |
-| Predicciones (wizard) | `components/predictions/` | `PredictionWizardIsland.tsx` (**566L** ⚠), `AutoFillControls.tsx`, `GroupNavigator.tsx`, `GroupWinnersPicker.tsx`, `MatchPredictionRow.tsx`, `ReviewPredictions.tsx`, `PredictionLockNotice.astro` |
-| Reglas | `components/rules/` | `RulesCard.astro`, `ScoringTable.astro`, `LoneWolfExplainer.astro` |
-| Estadísticas | `components/stats/` | `DataCenterIsland.tsx`, `AutoFillExplanation.astro`, `OddsProbabilityPanel.tsx`, `CommunityTrendChart.tsx` |
-| Partido fecha | `components/match-day/` | `MatchDayHero.astro`, `TeamVsTeamCard.astro`, `StadiumPanel.astro`, `KeyPlayerPanel.astro`, `StadiumScene.tsx` (R3F), `CountdownIsland.tsx` |
-| Ranking | `components/ranking/` | `RankingGate.astro`, `RankingIsland.tsx`, `PodiumScene.tsx` (R3F), `OtherPredictionsTable.tsx`, `ScoreBreakdownCard.tsx` |
-| Admin | `components/admin/` | `AdminGateIsland.tsx` (99L), `AdminPanelIsland.tsx`, `ApiSyncStatus.tsx`, `ExportDataPanel.tsx`, `ResultsManager.tsx` |
+| Selección personaje | `components/character-select/` | `CharacterSelectIsland.tsx` (rediseñado: 5 columnas, glow lateral, sin velos negros, idle animation), `CharacterScreenIsland.tsx`, `CharacterConfirmModal.tsx`. ⚠ Huérfanos sin importadores: `CharacterCard.astro`, `CharacterSheet.astro` |
+| Predicciones (wizard) | `components/predictions/` | `PredictionWizardIsland.tsx` (**566L** ⚠ — ahora con redirect a `/estadisticas` al confirmar + lock-notice inline + `RequestUnlockModal`), **`ProgressBlocks.tsx` 🆕** (barra 5 bloques: 01 Grupos · 02 Clasificados · 03/04 V2 · 05 Confirmar), **`RequestUnlockModal.tsx` 🆕** (solicitar desbloqueo al admin), `AutoFillControls.tsx`, `GroupNavigator.tsx`, `GroupWinnersPicker.tsx`, `MatchPredictionRow.tsx`, `ReviewPredictions.tsx`. ⚠ Huérfano: `PredictionLockNotice.astro` |
+| Reglas | `components/rules/` | **`RulesBoard.astro` 🆕** (tablero arcade de 5 cards con stagger animation — protagonista de la vista), `RulesCard.astro`, `ScoringTable.astro`, `LoneWolfExplainer.astro` (estos 3 últimos en `<details>` colapsable legacy) |
+| Estadísticas | `components/stats/` | **`StatsLockGate.tsx` 🆕** (gate anti-copia de sección madre — wraps todo el contenido sensible), `DataCenterIsland.tsx`, `AutoFillExplanation.astro`, `OddsProbabilityPanel.tsx`, `CommunityTrendChart.tsx`. **Importa también desde `@components/ranking/`**: `OtherPredictionsTable` y `RankingIsland` (consumido bajo el gate). |
+| Partido fecha | `components/match-day/` | `MatchDayHero.astro` (rediseñado: composición VS con jugadores clave de cada lado), `StadiumPanel.astro` (footer cinematográfico), `KeyPlayerPanel.astro` (narrativa + DTs), `StadiumScene.tsx` (R3F, complemento pequeño), `CountdownIsland.tsx`, `TeamVsTeamCard.astro` (legacy, sin importadores en MatchDayView) |
+| Ranking | `components/ranking/` | `RankingIsland.tsx`, `PodiumScene.tsx` (R3F), `OtherPredictionsTable.tsx`, `ScoreBreakdownCard.tsx`. ⚠ Huérfano: `RankingGate.astro` |
+| Admin | `components/admin/` | **`ResetRequestsPanel.tsx` 🆕** (bandeja de solicitudes de desbloqueo — sale primero en el panel), `AdminGateIsland.tsx` (99L), `AdminPanelIsland.tsx`, `ApiSyncStatus.tsx`, `ExportDataPanel.tsx`, `ResultsManager.tsx` |
 | Comunes | `components/common/` | `Button.astro`, `CTAButton.astro`, `Badge.astro`, `GlassCard.astro`, `FlagRibbon.astro`, `Modal.tsx`, `Toast.tsx`, `MuteToggle.tsx` |
 
 **Riesgo de modificar:**
@@ -348,6 +351,7 @@ Cada `*View.astro` importa su propia CSS, sus componentes y dispara su `*Motion.
 | `worldcup/schedule.ts` | `src/data/worldcup/` | 7 hitos del calendario (inaugural, fin grupos, ro32...). | Posiblemente Stats/Home | BAJO |
 | `worldcup/teamInfo.ts` | `src/data/worldcup/` | `TEAM_INFO` (coach, jugadores clave, alineación, estilo por confederación). **TODOS los valores son "Por confirmar"** salvo el estilo. | MatchDay → `KeyPlayerPanel` | BAJO |
 | `worldcup/matchInsights.ts` | `src/data/worldcup/` | Insights por partido. | MatchDay | BAJO |
+| **`worldcup/keyPlayers.ts` 🆕** | `src/data/worldcup/` | 33 selecciones con 3 jugadores clave c/u (nombre + rol POR/DEF/MED/DEL). Equipos sin entry caen al fallback "Figura por confirmar". | MatchDay (`MatchDayHero` consume `getKeyPlayers(teamId)`) | BAJO |
 | `secplan/participants.ts` | `src/data/secplan/` | 14 participantes reales con alias, color, characterId, imagen. | Character select | **ALTO** — base del juego. |
 | `secplan/characterStats.ts` | `src/data/secplan/` | Stats RPG (speed/power/luck/vision) por characterId. | Character card | BAJO |
 | `secplan/aliases.ts` | `src/data/secplan/` | 6 alias antiguos (c1-c6) — ⚠ **probablemente obsoleto** (los aliases reales viven en `participants.ts`). | — | Bajo, candidato a eliminar |
@@ -430,7 +434,7 @@ Cada `*View.astro` importa su propia CSS, sus componentes y dispara su `*Motion.
 | Elemento | Archivo | Destino | Tipo | Observación |
 |---|---|---|---|---|
 | Logo ⚽ + "SECPLAN 2026" | `TopBar.astro` | `/` | Anchor con scale hover | Brand persistente |
-| TopBar NAV (9 links) | `TopBar.astro` | `/`, `/equipos`, `/reglas`, `/personaje`, `/predicciones`, `/partido-fecha`, `/ranking`, `/estadisticas`, `/admin` | Anchors con `data-section-link` | "Ver otros" tiene `locked: true` (badge dorado) |
+| TopBar NAV (**8 links**) | `TopBar.astro` | `/`, `/equipos`, `/reglas`, `/personaje`, `/predicciones`, `/partido-fecha`, `/estadisticas`, `/admin` | Anchors con `data-section-link` | **⚠ Cambio WOW:** "Ver otros" (`/ranking`) sale del nav. Ahora **`/estadisticas` tiene `locked: true`** (badge dorado) — el ranking + predicciones ajenas viven dentro de Estadísticas bajo `StatsLockGate`. La ruta `/ranking` sigue funcionando como URL directa para compatibilidad. |
 | Toggle menú mobile | `TopBar.astro` (`#topbar-mobile-toggle`) | — | Botón hamburguesa | Solo visible <960px, abre el nav vertical |
 | CTA "Jugar" | `HomeView.astro` (`.view-home__cta`) | `/predicciones` | Anchor primario | El más prominente del site |
 | CTA secundario "Ver reglas" | `HomeView.astro` | `/reglas` | Anchor secundario | — |
@@ -445,12 +449,13 @@ Cada `*View.astro` importa su propia CSS, sus componentes y dispara su `*Motion.
 
 | Store | Archivo | Persiste | Función |
 |---|---|---|---|
-| `predictionStore` | `src/stores/predictionStore.ts` (también `src/features/predictions/predictionStore.ts`) | localStorage `secplan2026::*` | Predicciones por partido, 1°/2° por grupo, `confirmedAt`, `isLocked` |
+| `predictionStore` | `src/stores/predictionStore.ts` (canónico — todos los islands lo importan) | localStorage `secplan2026::predictions` | Predicciones por partido, 1°/2° por grupo, `confirmedAt`, `isLocked`. **🆕 expone `unlockForEdit()`** que el admin invoca tras aprobar una solicitud para liberar el cartón sin borrar predicciones |
+| **`resetRequestStore` 🆕** | `src/stores/resetRequestStore.ts` | localStorage `secplan2026::reset-requests` | Cola de solicitudes de desbloqueo (`pendiente` / `aprobada` / `rechazada`). Bitácora completa con timestamps. Usuario → `submit()`, admin → `approve()` / `reject()` |
 | `characterStore` | `src/stores/characterStore.ts` | localStorage | Personaje seleccionado |
 | `audioStore` | `src/stores/audioStore.ts` | localStorage | Mute toggle, volúmenes |
-| `uiStore` | `src/stores/uiStore.ts` | — / localStorage | Estado de UI (modals, toasts, ...) |
+| `uiStore` | `src/stores/uiStore.ts` | — / localStorage | Estado de UI (modals, toasts vía `pushToast`, ...) |
 
-> ⚠ **Atención:** `predictionStore` aparece duplicado en `stores/` y en `features/predictions/`. Verificar cuál es el canónico antes de modificar lógica.
+> ⚠ **Atención:** `predictionStore` aparece duplicado en `stores/` y en `features/predictions/`. El canónico es `@stores/predictionStore` (todos los importadores reales lo usan). El de `features/predictions/` es legacy — pendiente eliminar.
 
 ### 14.2 Lógica pura (`src/features/`)
 
@@ -476,6 +481,8 @@ Cada `*View.astro` importa su propia CSS, sus componentes y dispara su `*Motion.
 | Componente | Estado | Datos que modifica | Riesgo |
 |---|---|---|---|
 | `AdminGateIsland.tsx` (99L) | Gate por contraseña (sospecho hardcoded — revisar) | desbloquea panel | ALTO |
+| **`ResetRequestsPanel.tsx` 🆕** | `resetRequestStore` | Aprueba/rechaza solicitudes de desbloqueo (llama `approve` / `reject`). Lista filtrable por estado, bitácora persistida | ALTO — afecta cartones de usuarios |
+| `AdminPanelIsland.tsx` | — | Container que monta `ResetRequestsPanel` arriba + grid de paneles `ApiSyncStatus`/`ResultsManager`/`ExportDataPanel` | BAJO |
 | `ExportDataPanel.tsx` (48L) | — | exporta state completo a JSON | BAJO |
 | `ResultsManager.tsx` (10L) | sube resultados oficiales | scoringEngine | ALTO si conectado |
 | `ApiSyncStatus.tsx` | mock | — | BAJO |
@@ -489,12 +496,19 @@ Cada `*View.astro` importa su propia CSS, sus componentes y dispara su `*Motion.
 | **Hero del Inicio (textos)** | `src/components/views/HomeView.astro` | `src/styles/views/home.css` | TopBar, tokens, MainLayout |
 | **Animación del Home** | `src/scripts/views/homeMotion.ts` | `home.css` | `pageTransitions.ts` |
 | **Trofeo 3D** | `src/components/intro/TrophyScene.tsx` | `src/lib/three/trophyMaterial.ts` | otras vistas |
+| **Trofeo fallback (SVG/reduced-motion/sin WebGL)** | `src/components/intro/TrophyFallback.tsx` | `TrophySceneSafe.tsx` (gating) | `TrophyScene.tsx` |
+| **Wrapper de seguridad del trofeo (ErrorBoundary)** | `src/components/intro/TrophySceneSafe.tsx` | `TrophyIntro.astro` | `pageTransitions.ts` |
 | **Cards de Equipos** | `src/components/equipos/TeamCard.astro` | `src/styles/views/equipos.css`, `src/data/equipos.ts` | `TopBar`, layout |
 | **Datos de un equipo (texto/tags)** | `src/data/equipos_mundial_2026_info.json` | `src/data/equipos.ts` (si cambias schema) | otros JSON |
 | **Imágenes de equipos** | `public/assets/equipos/optimized/` (regenerar con `pnpm assets:teams`) | `scripts/prepare-team-assets.mjs` | tocar directo los WebP sin regenerar |
 | **Selección de personaje** | `src/components/character-select/CharacterSelectIsland.tsx` | `src/data/secplan/participants.ts`, `public/players/` | tokens.css |
 | **Lista de participantes SECPLAN** | `src/data/secplan/participants.ts` | `public/players/*.jpg` | `aliases.ts` (obsoleto) |
 | **Wizard predicciones** | `src/components/predictions/PredictionWizardIsland.tsx` (566L) | sub-componentes en la misma carpeta + `predictionStore` | `scoringEngine.ts` |
+| **Barra de progreso del wizard (5 bloques)** | `src/components/predictions/ProgressBlocks.tsx` | `predictionStore` (filledCount, groupPredictions) | `pageTransitions.ts` |
+| **Solicitar desbloqueo (vista usuario)** | `src/components/predictions/RequestUnlockModal.tsx` | `resetRequestStore` + `predictionStore.unlockForEdit` + `useUIStore.pushToast` | TopBar |
+| **Bandeja admin de solicitudes** | `src/components/admin/ResetRequestsPanel.tsx` | `resetRequestStore.{approve,reject}` | `AdminGateIsland` |
+| **Gate Estadísticas (sección madre)** | `src/components/stats/StatsLockGate.tsx` | `predictionStore` (isLocked + confirmedAt + filledCount) | tokens.css |
+| **Tablero arcade Reglas** | `src/components/rules/RulesBoard.astro` | `SCORING_RULES` en `@data/rules/scoringRules.ts` | otras vistas |
 | **Reglas de puntaje** | `src/data/rules/scoringRules.ts` | `src/features/scoring/scoringEngine.ts` + tests `scoring.test.ts` | UI sin correr tests |
 | **Textos de Reglas** | `src/components/views/RulesView.astro` | `RulesCard.astro` | `scoringRules.ts` (es código) |
 | **Cuotas / autofill estadístico** | `src/data/odds/mockOdds.ts` | `features/autofill/oddsToProbability.ts` | scoringEngine |
@@ -601,16 +615,24 @@ Cada `*View.astro` importa su propia CSS, sus componentes y dispara su `*Motion.
 
 Cosas que detecté pero que conviene que un humano confirme antes de actuar:
 
-- [ ] **Duplicidad de `predictionStore`** (¿`src/stores/` o `src/features/predictions/`?). Verificar y consolidar.
+- [ ] **🆕 Huérfanos tras revisión WOW (sin importadores, listos para limpiar):**
+  - `src/components/character-select/CharacterCard.astro`
+  - `src/components/character-select/CharacterSheet.astro`
+  - `src/components/predictions/PredictionLockNotice.astro` (el nuevo wizard inlinea el lock-notice como JSX)
+  - `src/components/ranking/RankingGate.astro`
+  - `src/components/match-day/TeamVsTeamCard.astro` (no se importa desde el nuevo `MatchDayView`)
+- [ ] **🆕 Confirmar limpieza eventual de `polla_repo/`** (carpeta-fuente del ZIP "Revisión WOW"). Ya está ignorada por `.gitignore`. Puede borrarse local cuando se valide en navegador.
+- [ ] **🆕 Bloques 03 (Llaves) y 04 (Campeón) en `ProgressBlocks`** quedan locked hasta V2 (cruces de octavos + campeón final).
+- [ ] **Duplicidad de `predictionStore`** entre `src/stores/` (canónico, todos importan de aquí) y `src/features/predictions/` (legacy). Eliminar la versión legacy.
 - [ ] **`equipos_mundial_2026_info.json` duplicado** entre raíz y `src/data/`. Definir fuente única.
 - [ ] **`src/data/secplan/aliases.ts`** parece obsoleto. ¿Eliminar?
-- [ ] **`jugadores_equipos/` (48 PNG)** sin integración a la UI. Conectarlo a `KeyPlayerPanel`, `TeamDetailPanel` o `MatchDayView`.
-- [ ] **`ESTADIUMS/` (12 AVIF)** sin integración. ¿Reemplazar geometría procedural en MatchDay o usar como fallback estático?
+- [ ] **`jugadores_equipos/` (48 PNG)** sin integración a la UI. Ahora que existe `keyPlayers.ts` con nombres curados, evaluar si las imágenes complementan el `MatchDayHero` (avatares en vez de role-only).
+- [ ] **`ESTADIUMS/` (12 AVIF) + `stadiums_footers/`** sin integración. El nuevo `StadiumPanel` usa silueta CSS pura — evaluar si las fotos reales aportan.
 - [ ] **`GameLayout.astro`** no se usa. ¿Mantener o borrar?
 - [ ] **Sonidos**: Howler instalado pero sin samples. ¿Tener un sound bank real o quitar la dep?
 - [ ] **Lottie**: instalado sin uso.
 - [ ] **Markdowns sueltos en la raíz** (`ajuste_seccion_equipos_album_sidebar.md`, `instruccion_reorden_header_polla_mundialera.md`, etc.) — comandos antiguos. Considerar mover a `docs/` o eliminar los ya aplicados.
-- [ ] **Tests**: ampliar cobertura más allá de `scoring`.
+- [ ] **Tests**: ampliar cobertura más allá de `scoring`. En particular el nuevo flujo `resetRequestStore` + `unlockForEdit` merece tests.
 - [ ] **Texto quemado en views**: evaluar mover copy a archivos de datos.
 
 ---
@@ -629,7 +651,8 @@ Cosas que detecté pero que conviene que un humano confirme antes de actuar:
 | `src/scripts/pageTransitions.ts` | Intercepta navegación; un bug aquí rompe el flujo entero. |
 | `src/features/scoring/scoringEngine.ts` | Lógica de puntaje. Tests obligatorios. |
 | `src/features/auth-gate/visibilityRules.ts` + `confirmationGate.ts` | El corazón del anti-copia. |
-| `src/stores/predictionStore.ts` | Persistencia + lock de predicciones. |
+| `src/stores/predictionStore.ts` | Persistencia + lock de predicciones. Expone `unlockForEdit()` para el flujo de reset. |
+| `src/stores/resetRequestStore.ts` | Cola de solicitudes de desbloqueo. Las decisiones del admin se persisten aquí — el cliente del usuario observa el estado y desbloquea cuando ve `aprobada`. |
 | `src/data/worldcup/teams.ts` | 48 equipos — base de IDs en todo el proyecto. |
 | `src/data/worldcup/officialFixture.ts` + `matches.ts` + `groups.ts` | Estructura del Mundial 2026. |
 | `src/data/secplan/participants.ts` | 14 amigos reales — base del juego. |

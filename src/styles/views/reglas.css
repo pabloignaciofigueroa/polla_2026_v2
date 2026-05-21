@@ -43,7 +43,7 @@
 .view-reglas__inner {
   position: relative;
   z-index: 10;
-  max-width: 980px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: var(--sp-7) var(--content-padding-x) var(--sp-9);
   display: flex;
@@ -51,14 +51,27 @@
   gap: var(--sp-6);
 }
 
-.view-reglas__title {
-  font-family: var(--font-display);
-  font-size: var(--fs-3xl);
+.view-reglas__eyebrow {
+  margin: 0;
+  font-family: var(--font-arcade);
+  font-size: 0.7rem;
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
   color: var(--accent);
+}
+
+.view-reglas__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  line-height: 0.92;
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: #fff;
   text-shadow: 0 0 32px var(--glow);
 }
+
+.view-reglas__title-accent { color: var(--accent); }
 
 .rules-card {
   padding: var(--sp-5);
@@ -142,3 +155,232 @@
   font-size: 2.5rem;
   filter: drop-shadow(0 0 12px var(--accent));
 }
+
+/* ============================================
+   F05 — TABLERO DE REGLAS (5 tarjetas arcade)
+   ============================================ */
+.rules-board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--sp-4);
+  align-items: stretch;
+}
+
+@media (max-width: 1180px) {
+  .rules-board { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 720px) {
+  .rules-board { grid-template-columns: 1fr; }
+}
+
+.rules-card--board {
+  --card-accent: var(--accent);
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+  border: 1px solid color-mix(in srgb, var(--card-accent) 38%, transparent);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  overflow: hidden;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.4),
+    0 0 0 1px color-mix(in srgb, var(--card-accent) 8%, transparent) inset;
+}
+
+.rules-card--board:nth-child(odd) { transform: translateY(-6px); }
+.rules-card--board:nth-child(even) { transform: translateY(6px); }
+
+@media (max-width: 1180px) {
+  .rules-card--board:nth-child(odd),
+  .rules-card--board:nth-child(even) { transform: none; }
+}
+
+.rules-card__bignum {
+  position: absolute;
+  bottom: -2.6rem;
+  right: -0.8rem;
+  font-family: var(--font-display);
+  font-size: 12rem;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: color-mix(in srgb, var(--card-accent) 12%, transparent);
+  pointer-events: none;
+}
+
+.rules-card__topline {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.rules-card__icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--card-accent) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--card-accent) 45%, transparent);
+}
+
+.rules-card__tag {
+  font-family: var(--font-arcade);
+  font-size: 0.6rem;
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: var(--card-accent);
+}
+
+.rules-card__heading--board {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #fff;
+  position: relative;
+}
+
+.rules-card__lead {
+  margin: 0;
+  position: relative;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.rules-card__lead strong { color: var(--card-accent); font-weight: 700; }
+
+.rules-card__body {
+  margin: 0;
+  position: relative;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: rgba(243, 232, 255, 0.7);
+}
+
+.rules-card__list--board {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.rules-card__list--board li {
+  display: flex;
+  gap: 0.55rem;
+  font-size: 0.86rem;
+  color: rgba(243, 232, 255, 0.82);
+}
+.rules-card__list--board li::before {
+  content: "◆";
+  color: var(--card-accent);
+  font-size: 0.7em;
+}
+
+.rules-card__badges {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.rules-card__badge {
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 58px;
+  line-height: 1;
+}
+.rules-card__badge strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: #fff;
+}
+.rules-card__badge span {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 4px;
+}
+.rules-card__badge--featured {
+  background: var(--c-gold);
+  border-color: var(--c-gold);
+  box-shadow: 0 4px 0 var(--c-gold-deep);
+}
+.rules-card__badge--featured strong,
+.rules-card__badge--featured span {
+  color: #1a0f00;
+}
+
+/* Tabla detallada plegable */
+.rules-detail {
+  border-radius: var(--r-md);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px dashed rgba(192, 132, 252, 0.25);
+  padding: var(--sp-3) var(--sp-4);
+}
+.rules-detail > summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: rgba(243, 232, 255, 0.7);
+  list-style: none;
+  padding: var(--sp-2) 0;
+}
+.rules-detail > summary::-webkit-details-marker { display: none; }
+.rules-detail > summary::before {
+  content: "▸  ";
+  color: var(--accent);
+}
+.rules-detail[open] > summary::before { content: "▾  "; }
+.rules-detail[open] > * + * { margin-top: var(--sp-3); }
+
+/* CTA inferior */
+.view-reglas__cta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  margin-top: var(--sp-3);
+}
+.view-reglas__hint {
+  margin: 0;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--admin-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--admin-accent) 30%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--admin-accent);
+}
+.view-reglas__cta {
+  padding: 0.9rem 1.4rem;
+  border-radius: var(--r-md);
+  background: var(--accent);
+  color: #160a3a;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--accent) 60%, black),
+    0 14px 28px var(--glow);
+  transition: transform 180ms var(--ease-out);
+}
+.view-reglas__cta:hover { transform: translateY(-2px); }

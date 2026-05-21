@@ -39,6 +39,8 @@ interface PredictionStoreState extends UserPredictionState {
   clearMatch: (matchId: string) => void;
   clearAll: () => void;
   confirmAll: () => void;
+  /** F08 — Admin libera el cartón después de aprobar una solicitud. */
+  unlockForEdit: () => void;
   reset: () => void;
   getMatchPrediction: (matchId: string) => MatchPredictionEntry | undefined;
   getGroupPrediction: (groupCode: string) => GroupPredictionEntry | undefined;
@@ -173,6 +175,15 @@ export const usePredictionStore = create<PredictionStoreState>()(
           confirmedAt: new Date().toISOString(),
           isLocked: true,
         });
+      },
+
+      /**
+       * F08 — Libera el cartón para edición tras aprobación admin.
+       * No borra predicciones: sólo permite re-editar. El usuario debe
+       * confirmar de nuevo cuando termine.
+       */
+      unlockForEdit: () => {
+        set({ isLocked: false, confirmedAt: undefined });
       },
 
       reset: () => set({ ...initialState, predictions: createDefaultMatchPredictions() }),

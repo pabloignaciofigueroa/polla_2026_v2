@@ -6,6 +6,9 @@ interface Props {
 const { section = "home" } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 
+// F02 — "Ver otros" se elimina como entrada independiente.
+// Toda esa información (ranking + predicciones ajenas + tendencias) ahora
+// vive dentro de /estadisticas, que tiene su propio gate anti-copia.
 const NAV_ITEMS = [
   { id: "home", label: "Inicio", href: "/" },
   { id: "equipos", label: "Equipos", href: "/equipos" },
@@ -13,8 +16,7 @@ const NAV_ITEMS = [
   { id: "personaje", label: "Jugador", href: "/personaje" },
   { id: "predicciones", label: "Predicciones", href: "/predicciones" },
   { id: "partido-fecha", label: "Partido de la fecha", href: "/partido-fecha" },
-  { id: "ranking", label: "Ver otros", href: "/ranking", locked: true },
-  { id: "estadisticas", label: "Estadisticas", href: "/estadisticas" },
+  { id: "estadisticas", label: "Estadisticas", href: "/estadisticas", locked: true },
   { id: "admin", label: "Admin", href: "/admin" },
 ];
 

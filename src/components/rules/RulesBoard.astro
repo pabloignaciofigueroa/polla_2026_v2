@@ -1,0 +1,117 @@
+---
+/**
+ * F05 — Reglas tipo tablero arcade.
+ *
+ * 5 tarjetas con identidad propia (color, número grande, ícono y micro-copy)
+ * en lugar del texto plano. Mantienen las clases legacy `.rules-card` para
+ * que el motion script existente (`reglasMotion.ts`) siga animándolas.
+ *
+ * La data viene de scoringRules (puntajes oficiales). No se inventan reglas:
+ * sólo se reformulan visualmente con copy corto.
+ */
+import { SCORING_RULES } from "@data/rules/scoringRules";
+
+const ruleByPoints = (id: string) =>
+  SCORING_RULES.find((r) => r.id === id);
+
+const cards = [
+  {
+    n: "01",
+    icon: "🎯",
+    color: "#c084fc",
+    title: "Cómo se juega",
+    lead: "Predice los 72 partidos. Bloquea cuando termines.",
+    body:
+      "Mientras más arriesgas, más puntos. Mientras más solo te quedas en una predicción, más opción de Lone Wolf.",
+  },
+  {
+    n: "02",
+    icon: "📋",
+    color: "#a78bfa",
+    title: "Qué debes predecir",
+    bullets: [
+      "Marcadores fase de grupos",
+      "1° y 2° de cada grupo",
+      "Llaves de octavos hasta final",
+      "Campeón y finalista",
+    ],
+  },
+  {
+    n: "03",
+    icon: "💰",
+    color: "#ffd166",
+    title: "Cómo se cuenta",
+    badges: [
+      { p: `+${ruleByPoints("exact")?.points ?? 3}`, lbl: "Exacto" },
+      { p: `+${ruleByPoints("trend")?.points ?? 1}`, lbl: "Tendencia" },
+      { p: `+${ruleByPoints("group-first")?.points ?? 1}`, lbl: "1° grupo" },
+      { p: `+${ruleByPoints("group-second")?.points ?? 3}`, lbl: "2° grupo" },
+      { p: `+${ruleByPoints("lone-wolf")?.points ?? 5}`, lbl: "Lone Wolf", featured: true },
+    ],
+  },
+  {
+    n: "04",
+    icon: "🐺",
+    color: "#ff7a1a",
+    title: "The Lone Wolf",
+    lead: "Si eres el único que clava un resultado exacto…",
+    body:
+      "Sustituye los 3 pts por 5. No se suman. Arriesgar paga. Cazar solo paga más.",
+  },
+  {
+    n: "05",
+    icon: "🔒",
+    color: "#6ee7b7",
+    title: "Bloqueo + Stats",
+    lead: "Una vez confirmas tu cartón, no puedes editar.",
+    body:
+      "En ese momento se desbloquea Estadísticas: ahí ves las predicciones de los demás, las tendencias y el ranking.",
+  },
+];
+---
+
+<div class="rules-board" data-board>
+  {cards.map((card) => (
+    <article
+      class="rules-card rules-card--board"
+      style={`--card-accent:${card.color};`}
+      data-rules-card
+    >
+      <div class="rules-card__bignum" aria-hidden="true">{card.n}</div>
+
+      <header class="rules-card__topline">
+        <span class="rules-card__icon" aria-hidden="true">{card.icon}</span>
+        <span class="rules-card__tag">R · {card.n}</span>
+      </header>
+
+      <h3 class="rules-card__heading rules-card__heading--board">{card.title}</h3>
+
+      {card.lead && (
+        <p class="rules-card__lead">
+          <strong>{card.lead}</strong>
+        </p>
+      )}
+      {card.body && <p class="rules-card__body">{card.body}</p>}
+
+      {card.bullets && (
+        <ul class="rules-card__list rules-card__list--board">
+          {card.bullets.map((b) => <li>{b}</li>)}
+        </ul>
+      )}
+
+      {card.badges && (
+        <div class="rules-card__badges">
+          {card.badges.map((b) => (
+            <div
+              class={`rules-card__badge${b.featured ? " rules-card__badge--featured" : ""}`}
+              data-featured={b.featured ? "true" : undefined}
+            >
+              <strong>{b.p}</strong>
+              <span>{b.lbl}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </article>
+  ))}
+</div>

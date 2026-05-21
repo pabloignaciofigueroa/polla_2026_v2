@@ -1,5 +1,6 @@
 ---
 import "@styles/views/reglas.css";
+import RulesBoard from "@components/rules/RulesBoard.astro";
 import RulesCard from "@components/rules/RulesCard.astro";
 import ScoringTable from "@components/rules/ScoringTable.astro";
 import LoneWolfExplainer from "@components/rules/LoneWolfExplainer.astro";
@@ -11,38 +12,38 @@ import FlagRibbon from "@components/common/FlagRibbon.astro";
   <FlagRibbon section="reglas" />
 
   <div class="view-reglas__inner">
-    <h1 class="view-reglas__title">Reglas del juego</h1>
+    <p class="view-reglas__eyebrow">Tutorial · Nivel 1</p>
+    <h1 class="view-reglas__title">
+      Antes de jugar,<br /><span class="view-reglas__title-accent">entiende las reglas.</span>
+    </h1>
 
-    <RulesCard title="Tabla de puntajes">
-      <ScoringTable />
-    </RulesCard>
+    <!--
+      F05 — Tablero arcade: 5 tarjetas con stagger animation (reglasMotion).
+      Reemplaza la lista anterior de párrafos por un tutorial visual.
+    -->
+    <RulesBoard />
 
-    <LoneWolfExplainer />
+    <details class="rules-detail" data-collapsed>
+      <summary>Tabla detallada de puntajes</summary>
+      <RulesCard title="Tabla de puntajes">
+        <ScoringTable />
+      </RulesCard>
 
-    <RulesCard title="Grupos">
-      <ul class="rules-card__list">
-        <li>Acertar 1° del grupo da 1 punto.</li>
-        <li>Acertar 2° del grupo da 3 puntos.</li>
-        <li>El motor reconoce ambos por separado.</li>
-      </ul>
-    </RulesCard>
+      <LoneWolfExplainer />
 
-    <RulesCard title="Bloqueo anti-copia">
-      <ul class="rules-card__list">
-        <li>Mientras no confirmes, NO puedes ver las predicciones de los demás.</li>
-        <li>Tampoco verás tendencias comunitarias ni el ranking real.</li>
-        <li>Al confirmar, se bloquean tus apuestas y se desbloquean las de los otros.</li>
-        <li>Es a propósito: la idea es que apuestes a ciegas y celebres lo que arriesgaste.</li>
-      </ul>
-    </RulesCard>
+      <RulesCard title="Edición antes de confirmar">
+        <ul class="rules-card__list">
+          <li>Cambia personaje, marcadores, 1°/2°, lo que quieras.</li>
+          <li>Usa Random o Estadística cuantas veces sea necesario.</li>
+          <li>Una vez que confirmas, solo el Admin puede corregir excepcionalmente.</li>
+        </ul>
+      </RulesCard>
+    </details>
 
-    <RulesCard title="Edición antes de confirmar">
-      <ul class="rules-card__list">
-        <li>Cambia personaje, marcadores, 1°/2°, lo que quieras.</li>
-        <li>Usa Random o Estadística cuantas veces sea necesario.</li>
-        <li>Una vez que confirmas, solo el Admin puede corregir excepcionalmente.</li>
-      </ul>
-    </RulesCard>
+    <footer class="view-reglas__cta-row">
+      <p class="view-reglas__hint">✦ Listo. Ya entiendes el juego.</p>
+      <a href="/predicciones" class="view-reglas__cta">▶ Empezar a predecir</a>
+    </footer>
   </div>
 </section>
 

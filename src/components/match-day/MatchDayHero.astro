@@ -1,37 +1,107 @@
 ---
+/**
+ * F06 — Partido de la fecha con jugadores protagonistas.
+ *
+ * Composición VS:
+ *   - Equipo A entra desde la izquierda
+ *   - VS pulsante al centro
+ *   - Equipo B entra desde la derecha
+ *   - Cada equipo muestra 2-3 jugadores clave (data curada o "Por confirmar")
+ *
+ * El estadio se renderiza como footer cinematográfico (StadiumPanel /
+ * StadiumScene en MatchDayView), no compite con el partido.
+ */
 import { getFeaturedMatch } from "@data/worldcup/matches";
 import { getTeam } from "@data/worldcup/teams";
 import { getStadium } from "@data/worldcup/stadiums";
+import { getKeyPlayers, type KeyPlayer } from "@data/worldcup/keyPlayers";
+import { getMatchInsight } from "@data/worldcup/matchInsights";
 
 const match = getFeaturedMatch();
 const home = getTeam(match.homeTeamId)!;
 const away = getTeam(match.awayTeamId)!;
 const stadium = getStadium(match.venueId);
+const insight = getMatchInsight(match);
 const date = new Date(match.kickoffAt);
 const dateStr = date.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long" });
 const timeStr = date.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+
+const homePlayers: KeyPlayer[] = getKeyPlayers(home.id) ?? [
+  { name: "Figura por confirmar", role: "DEL" },
+  { name: "Figura por confirmar", role: "MED" },
+  { name: "Figura por confirmar", role: "DEF" },
+];
+const awayPlayers: KeyPlayer[] = getKeyPlayers(away.id) ?? [
+  { name: "Figura por confirmar", role: "DEL" },
+  { name: "Figura por confirmar", role: "MED" },
+  { name: "Figura por confirmar", role: "DEF" },
+];
 ---
 
-<div class="vs-card">
-  <div class="vs-card__team">
-    <img class="vs-card__flag" src={`/flags/${home.id}.png`} alt={`Bandera de ${home.name}`} loading="eager" decoding="async" />
-    <div class="vs-card__name">{home.name}</div>
-  </div>
-  <div class="vs-card__vs">VS</div>
-  <div class="vs-card__team">
-    <img class="vs-card__flag" src={`/flags/${away.id}.png`} alt={`Bandera de ${away.name}`} loading="eager" decoding="async" />
-    <div class="vs-card__name">{away.name}</div>
-  </div>
+<div class="match-strip">
+  <span class="match-strip__chip match-strip__chip--live">EN VIVO MAÑANA</span>
+  <span class="match-strip__chip">Fase grupos · {match.groupCode ? `Grupo ${match.groupCode}` : "Eliminatoria"}</span>
+  <span class="match-strip__sep"></span>
+  <span class="match-strip__meta">📅 {dateStr}</span>
+  <span class="match-strip__meta">⏰ {timeStr} hrs (Chile)</span>
+  {stadium && <span class="match-strip__meta">📍 {stadium.city}, {stadium.country}</span>}
 </div>
 
-<div style="display:flex; flex-direction: column; gap: var(--sp-2); align-items:center; padding: var(--sp-4); background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--r-md);">
-  <span style="font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--ls-mega); text-transform:uppercase; color: rgba(255,232,235,0.6);">Próximo partido destacado</span>
-  <span style="font-family: var(--font-display); font-size: var(--fs-lg); letter-spacing: var(--ls-wide); text-transform:uppercase;">
-    {dateStr} · {timeStr} hrs (Chile)
-  </span>
-  {stadium && (
-    <span style="color: rgba(255,232,235,0.78); font-size: var(--fs-sm);">
-      {stadium.name} · {stadium.city}, {stadium.country}
-    </span>
-  )}
+<div class="vs-card vs-card--keyplayers" data-team-a={home.id} data-team-b={away.id}>
+  <!-- TEAM A -->
+  <div class="vs-card__team vs-card__team--a" data-side="a">
+    <div class="vs-card__team-head">
+      <img class="vs-card__flag" src={`/flags/${home.id}.png`} alt={`Bandera de ${home.name}`} loading="eager" decoding="async" />
+      <div class="vs-card__team-id">
+        <span class="vs-card__team-nick">{home.confederation}</span>
+        <div class="vs-card__name">{home.name}</div>
+      </div>
+    </div>
+
+    <div class="vs-card__players" aria-label={`Jugadores clave de ${home.name}`}>
+      <span class="vs-card__players-label">Jugadores clave</span>
+      <ul class="vs-card__players-list">
+        {homePlayers.slice(0, 3).map((p) => (
+          <li class="vs-card__player">
+            <span class="vs-card__player-portrait" aria-hidden="true">
+              <span class="vs-card__player-role">{p.role}</span>
+            </span>
+            <span class="vs-card__player-name">{p.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <!-- VS center -->
+  <div class="vs-card__center">
+    <span class="vs-card__round">{insight.tone}</span>
+    <div class="vs-card__vs">VS</div>
+    <span class="vs-card__hint">{insight.summary}</span>
+  </div>
+
+  <!-- TEAM B -->
+  <div class="vs-card__team vs-card__team--b" data-side="b">
+    <div class="vs-card__team-head vs-card__team-head--right">
+      <div class="vs-card__team-id vs-card__team-id--right">
+        <span class="vs-card__team-nick">{away.confederation}</span>
+        <div class="vs-card__name">{away.name}</div>
+      </div>
+      <img class="vs-card__flag" src={`/flags/${away.id}.png`} alt={`Bandera de ${away.name}`} loading="eager" decoding="async" />
+    </div>
+
+    <div class="vs-card__players vs-card__players--right" aria-label={`Jugadores clave de ${away.name}`}>
+      <span class="vs-card__players-label">Jugadores clave</span>
+      <ul class="vs-card__players-list">
+        {awayPlayers.slice(0, 3).map((p) => (
+          <li class="vs-card__player vs-card__player--right">
+            <span class="vs-card__player-name">{p.name}</span>
+            <span class="vs-card__player-portrait" aria-hidden="true">
+              <span class="vs-card__player-role">{p.role}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
 </div>

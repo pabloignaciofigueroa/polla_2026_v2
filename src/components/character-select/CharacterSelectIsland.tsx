@@ -134,79 +134,150 @@ export default function CharacterSelectIsland({ onConfirm }: Props) {
         }
         .arcade-select-layout {
           display: grid;
-          grid-template-columns: minmax(390px, 0.85fr) minmax(640px, 1.15fr);
-          gap: clamp(1rem, 2.5vw, 2rem);
-          align-items: center;
+          grid-template-columns: minmax(420px, 1.05fr) minmax(560px, 1fr);
+          gap: clamp(1.5rem, 3vw, 2.5rem);
+          align-items: stretch;
           max-width: 1400px;
           margin: 0 auto;
         }
+        /* F04 — Fuera velos negros pesados. Panel del protagonista respira
+           el background; sólo un blur sutil + borde dorado. */
         .selected-character-panel {
-          min-height: 520px;
-          border: 2px solid rgba(255, 255, 255, 0.16);
-          border-radius: 8px;
-          background: rgba(10, 8, 4, 0.72);
-          padding: clamp(1rem, 3vw, 2rem);
+          min-height: 560px;
+          border: 1px solid rgba(255, 209, 102, 0.18);
+          border-radius: var(--r-lg);
+          background:
+            radial-gradient(80% 60% at 50% 90%, var(--player-color, rgba(255,209,102,.18)) 0%, transparent 70%),
+            linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.005));
+          padding: clamp(1.25rem, 3vw, 2rem);
           position: relative;
           overflow: hidden;
-          box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 18px 42px rgba(0, 0, 0, 0.42);
+          box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+          display: flex;
+          flex-direction: column;
+        }
+        /* Glow lateral del personaje */
+        .selected-character-panel::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(40% 70% at 30% 50%, var(--player-color, transparent) 0%, transparent 65%);
+          opacity: 0.25;
+          filter: blur(24px);
+          z-index: 0;
+          pointer-events: none;
+          transition: opacity 360ms var(--ease-out);
+        }
+        .selected-character-panel:has(.selected-character-content) {
+          --player-color: var(--player-color, #ffd166);
         }
         .selected-character-content {
+          position: relative;
+          z-index: 1;
           display: grid;
-          grid-template-columns: minmax(180px, 0.95fr) minmax(0, 1fr);
+          grid-template-columns: minmax(200px, 1fr) minmax(0, 1fr);
           gap: clamp(1rem, 3vw, 2rem);
           align-items: center;
-          animation: characterReveal 360ms ease both;
+          flex: 1;
+          animation: characterReveal 420ms var(--ease-arcade, cubic-bezier(0.22, 1.6, 0.36, 1)) both;
         }
         .selected-character-art {
-          min-height: 360px;
+          min-height: 420px;
           display: grid;
           place-items: end center;
           background: transparent;
+          position: relative;
+        }
+        /* Halo dorado detrás del personaje */
+        .selected-character-art::before {
+          content: "";
+          position: absolute;
+          bottom: 10%;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 110%; height: 110%;
+          background: radial-gradient(circle, var(--player-color, #ffd166) 0%, transparent 65%);
+          opacity: 0.22;
+          filter: blur(28px);
+          z-index: 0;
+          animation: heroGlow 3.2s ease-in-out infinite alternate;
+        }
+        /* Sombra base */
+        .selected-character-art::after {
+          content: "";
+          position: absolute;
+          bottom: 0; left: 50%;
+          transform: translateX(-50%);
+          width: 70%; height: 22px;
+          background: radial-gradient(ellipse, rgba(0,0,0,0.7), transparent 70%);
+          filter: blur(8px);
+          z-index: 0;
+        }
+        @keyframes heroGlow {
+          to { opacity: 0.42; transform: translateX(-50%) scale(1.04); }
         }
         .selected-character-image {
-          width: min(100%, 340px);
-          max-height: 440px;
+          position: relative;
+          z-index: 2;
+          width: min(100%, 360px);
+          max-height: 480px;
           object-fit: contain;
-          filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.55));
+          filter:
+            drop-shadow(0 28px 34px rgba(0, 0, 0, 0.55))
+            drop-shadow(0 0 24px color-mix(in srgb, var(--player-color, #ffd166) 35%, transparent));
+          animation: heroIdle 2.4s ease-in-out infinite alternate;
+        }
+        @keyframes heroIdle {
+          0% { transform: translateY(0) scale(1); }
+          50% { transform: translateY(-6px) scale(1.012); }
+          100% { transform: translateY(-2px) scale(1.005); }
         }
         .selected-character-placeholder,
         .selected-character-question {
-          width: 160px;
-          height: 160px;
+          position: relative;
+          z-index: 2;
+          width: 200px;
+          height: 200px;
           display: grid;
           place-items: center;
           font-family: var(--font-display);
-          font-size: 4rem;
+          font-size: 5rem;
           color: #111827;
           background: var(--player-color, #facc15);
-          border-radius: 8px;
+          border-radius: var(--r-lg);
+          box-shadow: 0 0 60px color-mix(in srgb, var(--player-color, #facc15) 50%, transparent);
         }
         .selected-character-info {
+          position: relative;
+          z-index: 1;
           display: flex;
           flex-direction: column;
-          gap: 0.65rem;
+          gap: 0.75rem;
         }
         .selected-character-team {
           margin: 0;
-          font-family: var(--font-mono);
-          font-size: 0.74rem;
-          opacity: 0.75;
+          font-family: var(--font-arcade);
+          font-size: 0.7rem;
+          opacity: 0.85;
           text-transform: uppercase;
           letter-spacing: 0.12em;
+          color: var(--player-color, #ffd166);
         }
         .selected-character-name {
           margin: 0;
           font-family: var(--font-display);
-          font-size: clamp(2.25rem, 5vw, 4.6rem);
-          line-height: 0.88;
+          font-size: clamp(2.5rem, 5.5vw, 4.8rem);
+          line-height: 0.85;
           text-transform: uppercase;
-          color: var(--accent);
+          color: #fff;
+          text-shadow: 0 0 24px color-mix(in srgb, var(--player-color, #ffd166) 40%, transparent);
         }
         .selected-character-description,
         .selected-character-confirmed {
           margin: 0;
-          color: rgba(255, 248, 231, 0.74);
+          color: rgba(255, 248, 231, 0.78);
           line-height: 1.45;
+          font-size: 0.92rem;
         }
         .selected-character-confirmed {
           color: #6ee7b7;
@@ -215,24 +286,32 @@ export default function CharacterSelectIsland({ onConfirm }: Props) {
         .selected-character-stats {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
-          gap: 0.5rem;
+          gap: 0.55rem;
+          margin-top: 0.25rem;
         }
         .selected-character-stats span {
-          padding: 0.65rem;
-          border: 1px solid rgba(255, 209, 102, 0.22);
-          border-radius: 8px;
-          background: rgba(0, 0, 0, 0.28);
+          padding: 0.7rem 0.5rem;
+          border: 1px solid color-mix(in srgb, var(--player-color, #ffd166) 35%, transparent);
+          border-radius: var(--r-sm);
+          background: rgba(0, 0, 0, 0.22);
           font-family: var(--font-mono);
-          font-size: 0.68rem;
+          font-size: 0.66rem;
           text-align: center;
+          letter-spacing: 0.04em;
+          color: rgba(255, 248, 231, 0.7);
         }
         .selected-character-stats strong {
           display: block;
-          color: var(--accent);
-          font-size: 1.05rem;
+          color: var(--player-color, #ffd166);
+          font-family: var(--font-display);
+          font-size: 1.4rem;
+          line-height: 1;
+          margin-top: 4px;
         }
         .selected-character-empty {
-          min-height: 420px;
+          position: relative;
+          z-index: 1;
+          min-height: 460px;
           display: grid;
           place-items: center;
           align-content: center;
@@ -253,28 +332,33 @@ export default function CharacterSelectIsland({ onConfirm }: Props) {
           z-index: 2;
           display: grid;
           grid-template-columns: 1fr;
-          gap: 0.75rem;
-          margin-top: 1rem;
+          gap: 0.6rem;
+          margin-top: 1.25rem;
         }
         .confirm-character-button,
         .continue-character-button {
           width: 100%;
           border: none;
-          border-radius: 8px;
+          border-radius: var(--r-md);
           padding: 1rem 1.25rem;
+          font-family: var(--font-display);
+          font-size: 1.15rem;
           font-weight: 900;
           text-transform: uppercase;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.1em;
           cursor: pointer;
-          transition: transform 180ms ease, filter 180ms ease, opacity 180ms ease;
+          transition: transform 180ms var(--ease-out), filter 180ms ease, opacity 180ms ease;
         }
         .confirm-character-button {
-          background: linear-gradient(90deg, #facc15, #fb7185);
+          background: var(--player-color, #facc15);
           color: #111827;
+          box-shadow:
+            0 6px 0 color-mix(in srgb, var(--player-color, #facc15) 60%, black),
+            0 14px 28px color-mix(in srgb, var(--player-color, #facc15) 30%, transparent);
         }
         .continue-character-button {
-          background: rgba(34, 211, 238, 0.18);
-          border: 1px solid rgba(34, 211, 238, 0.44);
+          background: rgba(34, 211, 238, 0.14);
+          border: 1px solid rgba(34, 211, 238, 0.4);
           color: #e0faff;
         }
         .confirm-character-button:hover,
@@ -286,30 +370,35 @@ export default function CharacterSelectIsland({ onConfirm }: Props) {
           opacity: 0.45;
           cursor: not-allowed;
           transform: none;
+          box-shadow: none;
         }
         .character-grid-panel {
           display: flex;
+          flex-direction: column;
           justify-content: center;
-          align-items: center;
+          align-items: stretch;
         }
+        /* F04 — Grilla compacta a la derecha, sin velo negro pesado */
         .character-grid {
-          width: min(100%, 760px);
+          width: 100%;
           display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 1rem;
-          padding: 1.1rem;
-          border: 2px solid rgba(255, 255, 255, 0.16);
-          border-radius: 8px;
-          background: rgba(7, 9, 13, 0.58);
+          grid-template-columns: repeat(5, 1fr);
+          gap: 0.75rem;
+          padding: 1rem;
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          border-radius: var(--r-lg);
+          background:
+            linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.005));
+          backdrop-filter: blur(6px);
         }
         .character-card {
           aspect-ratio: 1 / 1;
-          border: 2px solid rgba(255, 255, 255, 0.16);
-          border-radius: 8px;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: var(--r-md);
           overflow: hidden;
-          background: #111827;
+          background: rgba(7, 9, 13, 0.4);
           cursor: pointer;
-          transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+          transition: transform 180ms var(--ease-out), border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
           position: relative;
           padding: 0;
         }
@@ -322,30 +411,36 @@ export default function CharacterSelectIsland({ onConfirm }: Props) {
           filter: saturate(1.08) contrast(1.04);
         }
         .character-card:hover {
-          transform: scale(1.06);
+          transform: scale(1.06) translateY(-2px);
           border-color: var(--player-color, #facc15);
-          box-shadow: 0 0 22px color-mix(in srgb, var(--player-color, #facc15) 54%, transparent);
+          box-shadow: 0 0 26px color-mix(in srgb, var(--player-color, #facc15) 55%, transparent);
           z-index: 2;
         }
         .character-card.is-selected {
-          border-color: #22d3ee;
-          box-shadow: 0 0 26px rgba(34, 211, 238, 0.65);
+          border-color: var(--player-color, #22d3ee);
+          box-shadow:
+            0 0 0 3px color-mix(in srgb, var(--player-color, #22d3ee) 22%, transparent),
+            0 0 30px color-mix(in srgb, var(--player-color, #22d3ee) 60%, transparent);
+          transform: scale(1.04);
         }
         .character-card.is-confirmed {
           border-color: #22c55e;
-          box-shadow: 0 0 26px rgba(34, 197, 94, 0.65);
+          box-shadow:
+            0 0 0 3px rgba(34, 197, 94, 0.18),
+            0 0 30px rgba(34, 197, 94, 0.55);
         }
         .character-card__overlay {
           position: absolute;
           left: 0;
           right: 0;
           bottom: 0;
-          padding: 0.45rem 0.35rem;
-          background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.82));
+          padding: 0.45rem 0.4rem;
+          background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.85));
           color: white;
           font-family: var(--font-display);
-          font-size: clamp(0.72rem, 1.6vw, 0.95rem);
+          font-size: clamp(0.7rem, 1.4vw, 0.88rem);
           line-height: 1;
+          letter-spacing: 0.02em;
           text-transform: uppercase;
         }
         .character-card__tag,
@@ -354,12 +449,13 @@ export default function CharacterSelectIsland({ onConfirm }: Props) {
           top: 6px;
           right: 6px;
           padding: 0.24rem 0.38rem;
-          border-radius: 6px;
+          border-radius: var(--r-sm);
           background: #22d3ee;
           color: #04111f;
-          font-family: var(--font-mono);
-          font-size: 0.55rem;
+          font-family: var(--font-arcade);
+          font-size: 0.5rem;
           font-weight: 900;
+          letter-spacing: 0.06em;
           text-transform: uppercase;
         }
         .character-card__check {
@@ -368,23 +464,25 @@ export default function CharacterSelectIsland({ onConfirm }: Props) {
           background: #22c55e;
         }
         @keyframes characterReveal {
-          from { opacity: 0; transform: translateX(-24px) scale(0.96); }
-          to { opacity: 1; transform: translateX(0) scale(1); }
+          from { opacity: 0; transform: translateX(-32px) scale(0.92); }
+          to   { opacity: 1; transform: translateX(0) scale(1); }
         }
         @keyframes confirmedFlash {
-          50% { box-shadow: 0 0 48px rgba(34, 197, 94, 0.55); }
+          0%   { box-shadow: 0 30px 60px rgba(0,0,0,0.35); }
+          50%  { box-shadow: 0 30px 60px rgba(0,0,0,0.35), 0 0 48px rgba(34, 197, 94, 0.55); }
+          100% { box-shadow: 0 30px 60px rgba(0,0,0,0.35); }
         }
-        .confirmed-flash { animation: confirmedFlash 420ms ease both; }
+        .confirmed-flash { animation: confirmedFlash 720ms ease both; }
         @media (max-width: 1180px) {
           .arcade-select-layout {
             grid-template-columns: 1fr;
-            max-width: 760px;
+            max-width: 780px;
           }
           .selected-character-panel {
             min-height: auto;
           }
           .character-grid {
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
           }
         }
         @media (max-width: 560px) {
@@ -404,14 +502,14 @@ export default function CharacterSelectIsland({ onConfirm }: Props) {
             max-height: 300px;
           }
           .character-grid {
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.65rem;
-            padding: 0.7rem;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            padding: 0.6rem;
           }
         }
         @media (max-width: 390px) {
           .character-grid {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(3, 1fr);
           }
         }
       `}</style>

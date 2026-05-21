@@ -17,6 +17,8 @@ import CharacterSelectIsland from "@components/character-select/CharacterSelectI
 import GroupWinnersPicker from "./GroupWinnersPicker";
 import GroupNavigator from "./GroupNavigator";
 import ReviewPredictions from "./ReviewPredictions";
+import ProgressBlocks from "./ProgressBlocks";
+import RequestUnlockModal from "./RequestUnlockModal";
 
 type Step = "character" | GroupCode | "review";
 
@@ -441,20 +443,25 @@ export default function PredictionWizardIsland() {
     confirmAll();
     playSound("lockIn");
     fireConfetti();
-    toast("success", "Predicciones bloqueadas. Ahora puedes ver las de los demas.");
-    setTimeout(() => window.location.assign("/ranking"), 1600);
+    toast("success", "Listo. Tus predicciones quedaron bloqueadas. Ahora puedes ver las de los demás.");
+    setTimeout(() => window.location.assign("/estadisticas"), 1600);
   }
 
   if (locked && confirmedAt) {
     return (
       <div className="lock-notice">
-        <div className="lock-notice__icon">Lock</div>
-        <h2 className="lock-notice__title">Predicciones bloqueadas</h2>
+        <div className="lock-notice__icon" aria-hidden="true">🔒</div>
+        <h2 className="lock-notice__title">Tus predicciones ya están en juego.</h2>
         <p className="lock-notice__text">
-          Confirmaste el {new Date(confirmedAt).toLocaleString("es-CL")}.<br />
-          Ya puedes espiar las predicciones de los demas.
+          Bloqueaste el {new Date(confirmedAt).toLocaleString("es-CL")}.<br />
+          Ahora puedes entrar a Estadísticas y comparar tu olfato mundialero.
         </p>
-        <a href="/ranking" className="lock-notice__link">Ver ranking</a>
+        <div className="lock-notice__actions" style={{ display: "flex", gap: "var(--sp-3)", flexWrap: "wrap", justifyContent: "center" }}>
+          <a href="/estadisticas" className="lock-notice__link">▶ Ir a Estadísticas</a>
+          <a href="/partido-fecha" className="lock-notice__link lock-notice__link--ghost">Partido de la fecha</a>
+        </div>
+        {/* F08 — Solicitud de desbloqueo via admin */}
+        <RequestUnlockModal />
       </div>
     );
   }
@@ -469,6 +476,9 @@ export default function PredictionWizardIsland() {
 
   return (
     <div className="wizard wizard--cockpit">
+      {/* F03 — Barra de progreso por bloques. Visible siempre en cabina. */}
+      <ProgressBlocks step={step} onStepChange={setGroupStep} />
+
       <div className="wizard__header">
         <div className="wizard__group-label">
           {step !== "review" ? (

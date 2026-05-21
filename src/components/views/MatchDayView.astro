@@ -1,4 +1,10 @@
 ---
+/**
+ * F06 — Partido de la fecha: VS protagonista, estadio como footer.
+ *
+ * Layout reorganizado: hero arriba, contexto a la derecha, scene 3D
+ * al final (pequeño, decorativo), footer cinematográfico abajo.
+ */
 import "@styles/views/partido-fecha.css";
 import MatchDayHero from "@components/match-day/MatchDayHero.astro";
 import StadiumPanel from "@components/match-day/StadiumPanel.astro";
@@ -14,19 +20,26 @@ const featured = getFeaturedMatch();
 <section class="view-partido-fecha" data-section="partido-fecha">
   <FlagRibbon section="partido-fecha" />
   <div class="view-partido-fecha__inner">
-    <h1 class="view-partido-fecha__title">Partido de la fecha</h1>
+    <header class="view-partido-fecha__header">
+      <p class="view-partido-fecha__eyebrow">Próximo cruce destacado</p>
+      <h1 class="view-partido-fecha__title">Partido de la fecha</h1>
+    </header>
 
     <MatchDayHero />
 
-    <CountdownIsland kickoffISO={featured.kickoffAt} client:load />
-
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sp-4);">
-      <StadiumPanel />
+    <div class="match-day-grid">
+      <CountdownIsland kickoffISO={featured.kickoffAt} client:load />
       <KeyPlayerPanel />
     </div>
 
-    <StadiumScene client:only="react" />
+    <!-- Stadium 3D como complemento, pequeño y al fondo -->
+    <div class="match-day-3d" aria-hidden="false">
+      <StadiumScene client:only="react" />
+    </div>
   </div>
+
+  <!-- F06 — Estadio como footer cinematográfico, no protagonista -->
+  <StadiumPanel />
 </section>
 
 <script>

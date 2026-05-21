@@ -2,6 +2,9 @@
 import "@styles/views/estadisticas.css";
 import AutoFillExplanation from "@components/stats/AutoFillExplanation.astro";
 import DataCenterIsland from "@components/stats/DataCenterIsland.tsx";
+import StatsLockGate from "@components/stats/StatsLockGate.tsx";
+import OtherPredictionsTable from "@components/ranking/OtherPredictionsTable.tsx";
+import RankingIsland from "@components/ranking/RankingIsland.tsx";
 import FlagRibbon from "@components/common/FlagRibbon.astro";
 ---
 
@@ -11,11 +14,11 @@ import FlagRibbon from "@components/common/FlagRibbon.astro";
 
   <div class="view-estadisticas__inner">
     <header class="view-estadisticas__hero">
-      <p class="view-estadisticas__eyebrow">Centro de ayuda</p>
-      <h1 class="view-estadisticas__title">Estadisticas simples</h1>
+      <p class="view-estadisticas__eyebrow">Centro de datos · Sección madre</p>
+      <h1 class="view-estadisticas__title">Estadisticas</h1>
       <p class="view-estadisticas__subtitle">
-        Usa estas pistas para completar tus marcadores sin sobrepensarlo. No es una verdad absoluta:
-        es una brujula para jugar mejor.
+        Toda la data en un solo lugar: tus marcadores, los de la comunidad,
+        ranking y tendencias. Se desbloquea cuando bloquees tu cartón.
       </p>
     </header>
 
@@ -36,19 +39,30 @@ import FlagRibbon from "@components/common/FlagRibbon.astro";
 
     <AutoFillExplanation />
 
-    <DataCenterIsland client:load />
+    <!--
+      F02 · Sección madre: todo lo que antes vivía en /ranking ("Ver otros")
+      ahora se renderiza aquí dentro del gate. /ranking sigue existiendo
+      como ruta interna por compatibilidad, pero ya no aparece en el header.
+    -->
+    <StatsLockGate client:load>
+      <DataCenterIsland client:load />
 
-    <div class="data-panel">
-      <div class="data-panel__header">
-        <span class="data-panel__title">Que viene despues</span>
-        <span class="data-panel__status">mas ayuda</span>
+      <div class="data-panel">
+        <div class="data-panel__header">
+          <span class="data-panel__title">Predicciones de los demás</span>
+          <span class="data-panel__status">desbloqueado</span>
+        </div>
+        <OtherPredictionsTable client:load />
       </div>
-      <p>
-        Mas adelante podemos sumar tendencias por grupo, partidos con mas empates,
-        marcadores favoritos de la comunidad y comparaciones entre modo manual,
-        random y sugerido.
-      </p>
-    </div>
+
+      <div class="data-panel">
+        <div class="data-panel__header">
+          <span class="data-panel__title">Ranking en tiempo real</span>
+          <span class="data-panel__status">live</span>
+        </div>
+        <RankingIsland client:load />
+      </div>
+    </StatsLockGate>
   </div>
 </section>
 
