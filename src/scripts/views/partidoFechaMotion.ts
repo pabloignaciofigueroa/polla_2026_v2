@@ -1,10 +1,25 @@
+/**
+ * Partido fecha motion — pieza cinemática:
+ *  - Entrada VS con team A izq, team B der, VS con bounce.
+ *  - Flip 3D corto en las banderas durante la entrada.
+ *  - VS late en bucle suave (no agresivo).
+ *  - Players clave entran después del VS.
+ *  - Parallax muy sutil del estadio footer al hacer scroll.
+ *  - Stadium overlay con gradient animado lentísimo.
+ */
+
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { reducedMotion } from "@scripts/commonMotion";
+
+let initialized = false;
 
 export function initPartidoFechaMotion(): void {
+  if (initialized) return;
+  initialized = true;
   const root = document.querySelector<HTMLElement>(".view-partido-fecha");
   if (!root) return;
 
-  // Eyebrow + título caen primero
   const eyebrow = root.querySelector<HTMLElement>(".view-partido-fecha__eyebrow");
   if (eyebrow) {
     gsap.fromTo(eyebrow, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" });
@@ -15,7 +30,6 @@ export function initPartidoFechaMotion(): void {
     { opacity: 1, scale: 1, duration: 0.7, ease: "back.out(2)", delay: 0.08 },
   );
 
-  // F06 — Team A entra desde izquierda, Team B desde derecha (orquestación)
   const teams = root.querySelectorAll<HTMLElement>(".vs-card__team");
   if (teams.length === 2) {
     gsap.fromTo(
@@ -30,7 +44,17 @@ export function initPartidoFechaMotion(): void {
     );
   }
 
-  // VS pulsa al centro con flash
+  // Banderas con flip 3D corto durante la entrada.
+  const flags = root.querySelectorAll<HTMLElement>(".vs-card__flag, .vs-card__team img");
+  if (flags.length && !reducedMotion()) {
+    gsap.fromTo(
+      flags,
+      { rotateY: 180, opacity: 0 },
+      { rotateY: 0, opacity: 1, duration: 0.8, stagger: 0.12, ease: "power3.out", delay: 0.35 },
+    );
+  }
+
+  // VS aparece y luego late en bucle suave.
   const vs = root.querySelector<HTMLElement>(".vs-card__vs");
   if (vs) {
     gsap.fromTo(
@@ -38,9 +62,18 @@ export function initPartidoFechaMotion(): void {
       { opacity: 0, scale: 0.3, rotate: -25 },
       { opacity: 1, scale: 1, rotate: 0, duration: 0.55, ease: "back.out(2.5)", delay: 0.45 },
     );
+    if (!reducedMotion()) {
+      gsap.to(vs, {
+        scale: 1.08,
+        duration: 1.4,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
+        delay: 1.2,
+      });
+    }
   }
 
-  // F06 — Jugadores clave entran escalonados después del VS
   const players = root.querySelectorAll<HTMLElement>(".vs-card__player");
   if (players.length) {
     gsap.fromTo(
@@ -50,7 +83,6 @@ export function initPartidoFechaMotion(): void {
     );
   }
 
-  // Strip de info y narrativa entran al final
   const strip = root.querySelector<HTMLElement>(".match-strip");
   if (strip) {
     gsap.fromTo(strip, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", delay: 0.6 });
@@ -60,9 +92,23 @@ export function initPartidoFechaMotion(): void {
     gsap.fromTo(grid, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power3.out", delay: 1.0 });
   }
 
-  // Footer estadio: aparece con scan dorado lento
+  // Footer estadio: aparece con scan dorado lento + parallax al scroll.
   const stadium = root.querySelector<HTMLElement>(".stadium-footer");
   if (stadium) {
     gsap.fromTo(stadium, { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power2.out", delay: 1.2 });
+
+    if (!reducedMotion()) {
+      // Parallax: la foto del estadio se desplaza vertical 8% al scrollear el viewport.
+      gsap.to(stadium, {
+        backgroundPositionY: "60%",
+        ease: "none",
+        scrollTrigger: {
+          trigger: stadium,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    }
   }
 }
