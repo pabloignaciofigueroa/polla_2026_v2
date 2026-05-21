@@ -1394,6 +1394,25 @@
 
 .match-row[data-filled="true"] {
   border-color: rgba(255, 209, 102, 0.4);
+  background:
+    linear-gradient(90deg, rgba(255, 209, 102, 0.03), rgba(255, 209, 102, 0.07), rgba(255, 209, 102, 0.03)),
+    rgba(255, 255, 255, 0.04);
+}
+
+.match-row[data-filled="true"]::before {
+  content: "✓";
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: rgba(110, 231, 183, 0.85);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.match-row {
+  position: relative;
 }
 
 .match-row__team {

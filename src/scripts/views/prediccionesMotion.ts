@@ -1,12 +1,97 @@
+/**
+ * Predicciones motion — entrada del wizard + feedback al editar marcadores
+ * + entrada en stagger de las filas de partido cuando cambia el grupo.
+ *
+ * No toca lógica del wizard: solo observa el DOM y agrega motion encima.
+ */
+
 import { gsap } from "gsap";
+import { reducedMotion } from "@scripts/commonMotion";
 
-export function initPrediccionesMotion(): void {
-  const root = document.querySelector<HTMLElement>(".view-predicciones");
-  if (!root) return;
+let initialized = false;
 
+function animateMatchRows(container: HTMLElement, stagger = 0.04): void {
+  if (reducedMotion()) return;
+  const rows = container.querySelectorAll<HTMLElement>(".match-row, .match-selector__item");
+  if (!rows.length) return;
+  gsap.fromTo(
+    rows,
+    { opacity: 0, y: 14, filter: "blur(6px)" },
+    {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      duration: 0.42,
+      stagger,
+      ease: "power3.out",
+      overwrite: "auto",
+    },
+  );
+}
+
+function pulseScore(input: HTMLInputElement): void {
+  if (reducedMotion()) return;
+  const row = input.closest<HTMLElement>(".match-row");
+  if (row) {
+    gsap.fromTo(
+      row,
+      { boxShadow: "0 0 0 0 rgba(255, 209, 102, 0.0)" },
+      {
+        boxShadow: "0 0 0 6px rgba(255, 209, 102, 0.18)",
+        duration: 0.22,
+        ease: "power2.out",
+        yoyo: true,
+        repeat: 1,
+        overwrite: "auto",
+      },
+    );
+  }
+  gsap.fromTo(
+    input,
+    { scale: 1.18 },
+    { scale: 1, duration: 0.32, ease: "back.out(2.4)", overwrite: "auto" },
+  );
+}
+
+function attachScoreFeedback(root: HTMLElement): void {
+  root.addEventListener("input", (e) => {
+    const t = e.target as HTMLElement | null;
+    if (!t) return;
+    if (t.matches(".match-row__score, .prediction-panel__inputs input")) {
+      pulseScore(t as HTMLInputElement);
+    }
+  });
+}
+
+function attachGroupChangeObserver(root: HTMLElement): void {
+  // Cuando React re-renderiza el contenedor de partidos al cambiar de grupo,
+  // los hijos cambian. Detectamos esos cambios y animamos la nueva tanda.
+  const candidates = root.querySelectorAll<HTMLElement>(
+    ".match-selector, .wizard__matches, .prediction-grid, .wizard__cockpit-body",
+  );
+  if (!candidates.length) {
+    // Fallback: observar todo el wizard una sola vez.
+    const wizard = root.querySelector<HTMLElement>(".wizard");
+    if (wizard) observe(wizard);
+    return;
+  }
+  candidates.forEach(observe);
+
+  function observe(container: HTMLElement) {
+    let lastAnim = 0;
+    const obs = new MutationObserver(() => {
+      const now = performance.now();
+      if (now - lastAnim < 200) return;
+      lastAnim = now;
+      requestAnimationFrame(() => animateMatchRows(container));
+    });
+    obs.observe(container, { childList: true, subtree: true });
+  }
+}
+
+function runEntry(root: HTMLElement): void {
   const title = root.querySelector<HTMLElement>(".view-predicciones__title");
   const subtitle = root.querySelector<HTMLElement>(".view-predicciones__subtitle");
-  const cards = root.querySelectorAll<HTMLElement>(".character-card");
 
   const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
@@ -22,19 +107,25 @@ export function initPrediccionesMotion(): void {
     tl.fromTo(subtitle, { opacity: 0 }, { opacity: 1, duration: 0.5 }, "<0.1");
   }
 
-  if (cards.length) {
-    tl.fromTo(
-      cards,
-      { opacity: 0, y: 60, rotateX: -20 },
-      {
-        opacity: 1,
-        y: 0,
-        rotateX: 0,
-        duration: 0.55,
-        stagger: 0.07,
-        ease: "back.out(1.4)",
-      },
-      "<0.1",
-    );
-  }
+  // Tras montar el wizard React, animar la primera tanda de filas.
+  const tryRows = (attempt = 0) => {
+    const container = root.querySelector<HTMLElement>(".match-selector, .wizard__matches, .wizard");
+    if (container?.querySelector(".match-row, .match-selector__item")) {
+      animateMatchRows(container, 0.05);
+      return;
+    }
+    if (attempt < 30) requestAnimationFrame(() => tryRows(attempt + 1));
+  };
+  tryRows();
+}
+
+export function initPrediccionesMotion(): void {
+  if (initialized) return;
+  initialized = true;
+  const root = document.querySelector<HTMLElement>(".view-predicciones");
+  if (!root) return;
+
+  runEntry(root);
+  attachScoreFeedback(root);
+  attachGroupChangeObserver(root);
 }
