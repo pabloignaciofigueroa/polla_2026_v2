@@ -3,7 +3,16 @@ import confetti from "canvas-confetti";
 
 import { attachTilt, type TiltHandle } from "@scripts/equiposCard3D";
 
-let initialized = false;
+/**
+ * Lifecycle:
+ * - El módulo se carga UNA vez por sesión del browser. Con Astro ClientRouter
+ *   las navegaciones SPA no re-ejecutan los `<script>` inline, pero sí disparan
+ *   `astro:page-load`. Por eso nos auto-suscribimos a ese evento y volvemos a
+ *   correr `initEquiposMotion()` en cada vuelta a /equipos (idempotente:
+ *   primero limpia listeners viejos y luego adjunta al DOM actual).
+ * - Cuando la página actual NO es /equipos (no hay `.view-equipos` en el DOM)
+ *   simplemente no hace nada.
+ */
 
 interface PanelTeam {
   id: string;
@@ -27,21 +36,34 @@ interface PanelTeam {
   esFavorito: boolean;
 }
 
+type Disposer = () => void;
+
 const state = {
   activeTeamId: null as string | null,
   lastFocused: null as HTMLElement | null,
   tilts: [] as TiltHandle[],
+  disposers: [] as Disposer[],
 };
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function disposePrevious(): void {
+  state.tilts.forEach((t) => t.dispose());
+  state.tilts = [];
+  state.disposers.forEach((d) => d());
+  state.disposers = [];
+  state.activeTeamId = null;
+  state.lastFocused = null;
+}
+
 export function initEquiposMotion(): void {
-  if (initialized) return;
   const root = document.querySelector<HTMLElement>(".view-equipos");
   if (!root) return;
-  initialized = true;
+
+  // Idempotente: limpia handlers de un mount anterior antes de re-aplicar.
+  disposePrevious();
 
   const cards = Array.from(root.querySelectorAll<HTMLElement>(".team-card"));
 
@@ -122,12 +144,18 @@ function attachCardInteractions(cards: HTMLElement[]) {
   cards.forEach((card) => {
     state.tilts.push(attachTilt(card));
 
-    card.addEventListener("click", () => openPanelFromCard(card));
-    card.addEventListener("keydown", (ev) => {
+    const onClick = () => openPanelFromCard(card);
+    const onKey = (ev: KeyboardEvent) => {
       if (ev.key === "Enter" || ev.key === " ") {
         ev.preventDefault();
         openPanelFromCard(card);
       }
+    };
+    card.addEventListener("click", onClick);
+    card.addEventListener("keydown", onKey);
+    state.disposers.push(() => {
+      card.removeEventListener("click", onClick);
+      card.removeEventListener("keydown", onKey);
     });
   });
 }
@@ -141,42 +169,56 @@ function attachPanel(cards: HTMLElement[]) {
   const sheet = panel.querySelector<HTMLElement>("[data-team-panel-sheet]");
   const handle = panel.querySelector<HTMLElement>("[data-team-panel-handle]");
 
-  backdrop?.addEventListener("click", () => closePanel());
-  closeBtn?.addEventListener("click", () => closePanel());
-
-  document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && panel.dataset.open === "true") closePanel();
+  const onBackdropClick = () => closePanel();
+  const onCloseClick = () => closePanel();
+  backdrop?.addEventListener("click", onBackdropClick);
+  closeBtn?.addEventListener("click", onCloseClick);
+  state.disposers.push(() => {
+    backdrop?.removeEventListener("click", onBackdropClick);
+    closeBtn?.removeEventListener("click", onCloseClick);
   });
+
+  const onEscape = (ev: KeyboardEvent) => {
+    if (ev.key === "Escape" && panel.dataset.open === "true") closePanel();
+  };
+  document.addEventListener("keydown", onEscape);
+  state.disposers.push(() => document.removeEventListener("keydown", onEscape));
 
   if (handle && sheet) {
     let dragStartY = 0;
     let dragDeltaY = 0;
     let isDragging = false;
 
-    handle.addEventListener("pointerdown", (ev) => {
+    const onPointerDown = (ev: PointerEvent) => {
       isDragging = true;
       dragStartY = ev.clientY;
       handle.setPointerCapture(ev.pointerId);
       sheet.style.transition = "none";
-    });
-
-    handle.addEventListener("pointermove", (ev) => {
+    };
+    const onPointerMove = (ev: PointerEvent) => {
       if (!isDragging) return;
       dragDeltaY = Math.max(0, ev.clientY - dragStartY);
       sheet.style.transform = `translateY(${dragDeltaY}px)`;
-    });
-
-    function endDrag() {
+    };
+    const endDrag = () => {
       if (!isDragging || !sheet) return;
       isDragging = false;
       sheet.style.transition = "";
       sheet.style.transform = "";
       if (dragDeltaY > 120) closePanel();
       dragDeltaY = 0;
-    }
+    };
 
+    handle.addEventListener("pointerdown", onPointerDown);
+    handle.addEventListener("pointermove", onPointerMove);
     handle.addEventListener("pointerup", endDrag);
     handle.addEventListener("pointercancel", endDrag);
+    state.disposers.push(() => {
+      handle.removeEventListener("pointerdown", onPointerDown);
+      handle.removeEventListener("pointermove", onPointerMove);
+      handle.removeEventListener("pointerup", endDrag);
+      handle.removeEventListener("pointercancel", endDrag);
+    });
   }
 
   (window as Window & { __equiposOpen?: (teamId: string, sourceCard?: HTMLElement) => void }).__equiposOpen =
@@ -319,4 +361,12 @@ function closePanel() {
 
   state.activeTeamId = null;
   state.lastFocused?.focus({ preventScroll: true });
+}
+
+// Auto-suscripción al lifecycle de Astro ClientRouter.
+// `astro:page-load` se dispara en cada navegación SPA (incluyendo el primer load),
+// así que `initEquiposMotion()` se ejecuta automáticamente cuando se entra a /equipos
+// sin importar si fue hard-load o SPA-nav. La función es idempotente.
+if (typeof document !== "undefined") {
+  document.addEventListener("astro:page-load", () => initEquiposMotion());
 }
