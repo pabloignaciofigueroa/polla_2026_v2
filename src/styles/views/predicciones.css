@@ -420,6 +420,40 @@
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.32), 0 0 24px color-mix(in srgb, var(--player-color, #ffd166) 28%, transparent);
 }
 
+.fighter-card.is-confirmed {
+  position: relative;
+  isolation: isolate;
+}
+
+.fighter-card.is-confirmed::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: calc(var(--r-md) + 3px);
+  background: conic-gradient(
+    from 0deg,
+    var(--player-color, #ffd166) 0%,
+    transparent 40%,
+    var(--player-color, #ffd166) 80%,
+    transparent 100%
+  );
+  filter: blur(6px);
+  opacity: 0.6;
+  z-index: -1;
+  animation: fighter-halo-spin 4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes fighter-halo-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fighter-card.is-confirmed::before {
+    animation: none;
+  }
+}
+
 .fighter-card__photo {
   min-height: 72px;
   display: grid;
