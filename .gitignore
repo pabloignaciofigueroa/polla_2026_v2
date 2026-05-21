@@ -33,3 +33,8 @@ pnpm-debug.log*
 test-results/
 playwright-report/
 playwright/.cache/
+
+# Local-only assets / archives (no van al repo)
+*.zip
+polla_repo/
+stadiums_footers/
