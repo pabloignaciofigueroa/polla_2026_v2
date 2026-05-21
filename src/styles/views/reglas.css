@@ -175,6 +175,7 @@
 
 .rules-card--board {
   --card-accent: var(--accent);
+  --card-offset: 0px;
   position: relative;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
   border: 1px solid color-mix(in srgb, var(--card-accent) 38%, transparent);
@@ -187,14 +188,39 @@
   box-shadow:
     0 18px 40px rgba(0, 0, 0, 0.4),
     0 0 0 1px color-mix(in srgb, var(--card-accent) 8%, transparent) inset;
+  transform: translateY(var(--card-offset));
+  transition:
+    transform var(--dur-base) var(--ease-arcade),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+  cursor: default;
 }
 
-.rules-card--board:nth-child(odd) { transform: translateY(-6px); }
-.rules-card--board:nth-child(even) { transform: translateY(6px); }
+.rules-card--board:nth-child(odd) { --card-offset: -6px; }
+.rules-card--board:nth-child(even) { --card-offset: 6px; }
+
+.rules-card--board:hover {
+  transform: translateY(calc(var(--card-offset) - 10px)) scale(1.015);
+  border-color: color-mix(in srgb, var(--card-accent) 70%, white);
+  box-shadow:
+    0 26px 56px rgba(0, 0, 0, 0.55),
+    0 0 32px color-mix(in srgb, var(--card-accent) 35%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--card-accent) 22%, transparent) inset;
+}
 
 @media (max-width: 1180px) {
   .rules-card--board:nth-child(odd),
-  .rules-card--board:nth-child(even) { transform: none; }
+  .rules-card--board:nth-child(even) { --card-offset: 0px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rules-card--board { transition: none; }
+  .rules-card--board:hover {
+    transform: translateY(var(--card-offset));
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.4),
+      0 0 0 1px color-mix(in srgb, var(--card-accent) 8%, transparent) inset;
+  }
 }
 
 .rules-card__bignum {
@@ -225,6 +251,22 @@
   border-radius: var(--r-md);
   background: color-mix(in srgb, var(--card-accent) 18%, transparent);
   border: 1px solid color-mix(in srgb, var(--card-accent) 45%, transparent);
+  animation: rules-icon-breath 4.5s var(--ease-in-out) infinite;
+  transform-origin: center;
+  transition: transform var(--dur-base) var(--ease-arcade);
+}
+
+.rules-card--board:hover .rules-card__icon {
+  transform: rotate(-6deg) scale(1.08);
+}
+
+@keyframes rules-icon-breath {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
+  50% { transform: scale(1.05); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--card-accent) 35%, transparent)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rules-card__icon { animation: none; }
 }
 
 .rules-card__tag {
@@ -318,6 +360,16 @@
   background: var(--c-gold);
   border-color: var(--c-gold);
   box-shadow: 0 4px 0 var(--c-gold-deep);
+  animation: rules-featured-pulse 2.4s var(--ease-in-out) infinite;
+}
+
+@keyframes rules-featured-pulse {
+  0%, 100% { box-shadow: 0 4px 0 var(--c-gold-deep), 0 0 0 0 rgba(255, 209, 102, 0); }
+  50% { box-shadow: 0 4px 0 var(--c-gold-deep), 0 0 24px 4px rgba(255, 209, 102, 0.45); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rules-card__badge--featured { animation: none; }
 }
 .rules-card__badge--featured strong,
 .rules-card__badge--featured span {
