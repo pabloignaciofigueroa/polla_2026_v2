@@ -112,10 +112,11 @@ export default function TrophyScene() {
       gl={{ antialias: true, alpha: true }}
       style={{ width: "100%", height: "100%", background: "transparent" }}
     >
-      <ambientLight intensity={0.4} />
-      <directionalLight position={[5, 6, 5]} intensity={1.4} color={0xfff2c0} castShadow />
-      <directionalLight position={[-4, 3, 2]} intensity={0.8} color={0xffd166} />
-      <pointLight position={[0, -2, 4]} intensity={0.6} color={0xff7a1a} />
+      <ambientLight intensity={0.55} />
+      <directionalLight position={[5, 6, 5]} intensity={1.9} color={0xfff2c0} castShadow />
+      <directionalLight position={[-4, 3, 2]} intensity={1.1} color={0xffd166} />
+      <pointLight position={[0, -2, 4]} intensity={0.85} color={0xff7a1a} />
+      <pointLight position={[0, 4, 3]} intensity={0.7} color={0xffe082} />
       <Suspense fallback={null}>
         <Float speed={1.2} rotationIntensity={0.25} floatIntensity={0.35}>
           <Trophy />
