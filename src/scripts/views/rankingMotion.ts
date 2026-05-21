@@ -9,7 +9,8 @@
 import { gsap } from "gsap";
 import { reducedMotion, revealOnScroll } from "@scripts/commonMotion";
 
-let initialized = false;
+// Sin flag de modulo: cada navegacion SPA re-inicializa via astro:after-swap.
+// El primer hard-load lo dispara el <script> inline de RankingView.astro.
 
 async function celebrate(originX = 0.5) {
   if (reducedMotion()) return;
@@ -41,8 +42,6 @@ async function celebrate(originX = 0.5) {
 }
 
 export function initRankingMotion(): void {
-  if (initialized) return;
-  initialized = true;
   const root = document.querySelector<HTMLElement>(".view-ranking");
   if (!root) return;
 
@@ -128,4 +127,8 @@ export function initRankingMotion(): void {
     stagger: 0.08,
     blur: 6,
   });
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("astro:after-swap", () => initRankingMotion());
 }

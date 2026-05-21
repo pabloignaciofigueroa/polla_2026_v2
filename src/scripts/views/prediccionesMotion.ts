@@ -8,7 +8,12 @@
 import { gsap } from "gsap";
 import { reducedMotion } from "@scripts/commonMotion";
 
-let initialized = false;
+let cleanups: Array<() => void> = [];
+
+function cleanup() {
+  cleanups.forEach((fn) => fn());
+  cleanups = [];
+}
 
 function animateMatchRows(container: HTMLElement, stagger = 0.04): void {
   if (reducedMotion()) return;
@@ -54,13 +59,15 @@ function pulseScore(input: HTMLInputElement): void {
 }
 
 function attachScoreFeedback(root: HTMLElement): void {
-  root.addEventListener("input", (e) => {
+  const onInput = (e: Event) => {
     const t = e.target as HTMLElement | null;
     if (!t) return;
     if (t.matches(".match-row__score, .prediction-panel__inputs input")) {
       pulseScore(t as HTMLInputElement);
     }
-  });
+  };
+  root.addEventListener("input", onInput);
+  cleanups.push(() => root.removeEventListener("input", onInput));
 }
 
 function attachGroupChangeObserver(root: HTMLElement): void {
@@ -86,6 +93,7 @@ function attachGroupChangeObserver(root: HTMLElement): void {
       requestAnimationFrame(() => animateMatchRows(container));
     });
     obs.observe(container, { childList: true, subtree: true });
+    cleanups.push(() => obs.disconnect());
   }
 }
 
@@ -120,12 +128,15 @@ function runEntry(root: HTMLElement): void {
 }
 
 export function initPrediccionesMotion(): void {
-  if (initialized) return;
-  initialized = true;
   const root = document.querySelector<HTMLElement>(".view-predicciones");
   if (!root) return;
+  cleanup();
 
   runEntry(root);
   attachScoreFeedback(root);
   attachGroupChangeObserver(root);
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("astro:after-swap", () => initPrediccionesMotion());
 }

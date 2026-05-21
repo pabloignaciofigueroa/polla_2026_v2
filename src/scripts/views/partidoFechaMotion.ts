@@ -12,13 +12,15 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { reducedMotion } from "@scripts/commonMotion";
 
-let initialized = false;
+let activeTriggers: ScrollTrigger[] = [];
 
 export function initPartidoFechaMotion(): void {
-  if (initialized) return;
-  initialized = true;
   const root = document.querySelector<HTMLElement>(".view-partido-fecha");
   if (!root) return;
+
+  // Mata ScrollTriggers de un mount anterior antes de re-crear.
+  activeTriggers.forEach((t) => t.kill());
+  activeTriggers = [];
 
   const eyebrow = root.querySelector<HTMLElement>(".view-partido-fecha__eyebrow");
   if (eyebrow) {
@@ -99,7 +101,7 @@ export function initPartidoFechaMotion(): void {
 
     if (!reducedMotion()) {
       // Parallax: la foto del estadio se desplaza vertical 8% al scrollear el viewport.
-      gsap.to(stadium, {
+      const tween = gsap.to(stadium, {
         backgroundPositionY: "60%",
         ease: "none",
         scrollTrigger: {
@@ -109,6 +111,12 @@ export function initPartidoFechaMotion(): void {
           scrub: true,
         },
       });
+      const st = tween.scrollTrigger;
+      if (st) activeTriggers.push(st);
     }
   }
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("astro:after-swap", () => initPartidoFechaMotion());
 }

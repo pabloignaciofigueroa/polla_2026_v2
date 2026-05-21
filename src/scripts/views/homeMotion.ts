@@ -14,9 +14,17 @@
 import { gsap } from "gsap";
 import { reducedMotion } from "@scripts/commonMotion";
 
+let cleanups: Array<() => void> = [];
+
+function cleanup() {
+  cleanups.forEach((fn) => fn());
+  cleanups = [];
+}
+
 export function initHomeMotion(): void {
   const root = document.querySelector<HTMLElement>(".view-home");
   if (!root) return;
+  cleanup();
 
   const title = root.querySelector(".view-home__title");
   const letters = title?.querySelectorAll<HTMLElement>(".view-home__title-letter") ?? [];
@@ -126,11 +134,17 @@ export function initHomeMotion(): void {
   if (ticker && !reducedMotion()) {
     const track = ticker.querySelector<HTMLElement>(".view-home__ticker-track");
     if (track) {
-      ticker.addEventListener("pointerenter", () => {
+      const onEnter = () => {
         track.style.animationDuration = "30s";
-      });
-      ticker.addEventListener("pointerleave", () => {
+      };
+      const onLeave = () => {
         track.style.animationDuration = "";
+      };
+      ticker.addEventListener("pointerenter", onEnter);
+      ticker.addEventListener("pointerleave", onLeave);
+      cleanups.push(() => {
+        ticker.removeEventListener("pointerenter", onEnter);
+        ticker.removeEventListener("pointerleave", onLeave);
       });
     }
   }
@@ -163,9 +177,14 @@ export function initHomeMotion(): void {
       }
     };
     root.addEventListener("pointermove", onMove, { passive: true });
+    cleanups.push(() => root.removeEventListener("pointermove", onMove));
   }
 
   initHomeParticles(root);
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("astro:after-swap", () => initHomeMotion());
 }
 
 function initHomeParticles(root: HTMLElement) {

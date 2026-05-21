@@ -10,13 +10,17 @@
 import { gsap } from "gsap";
 import { reducedMotion, revealOnScroll } from "@scripts/commonMotion";
 
-let initialized = false;
+let cleanups: Array<() => void> = [];
+
+function cleanup() {
+  cleanups.forEach((fn) => fn());
+  cleanups = [];
+}
 
 export function initAdminMotion(): void {
-  if (initialized) return;
-  initialized = true;
   const root = document.querySelector<HTMLElement>(".view-admin");
   if (!root) return;
+  cleanup();
 
   const title = root.querySelector<HTMLElement>(".view-admin__title");
   if (title) {
@@ -90,13 +94,24 @@ export function initAdminMotion(): void {
       }
     });
     obs.observe(resetPanel, { childList: true, subtree: true });
+    cleanups.push(() => obs.disconnect());
   }
 
   // Hover-lift sutil para los links del nav (sin tocar CSS para no chocar con :hover existente).
   if (!reducedMotion()) {
     navItems.forEach((a) => {
-      a.addEventListener("pointerenter", () => gsap.to(a, { x: 4, duration: 0.2, ease: "power2.out" }));
-      a.addEventListener("pointerleave", () => gsap.to(a, { x: 0, duration: 0.25, ease: "power2.out" }));
+      const onEnter = () => gsap.to(a, { x: 4, duration: 0.2, ease: "power2.out" });
+      const onLeave = () => gsap.to(a, { x: 0, duration: 0.25, ease: "power2.out" });
+      a.addEventListener("pointerenter", onEnter);
+      a.addEventListener("pointerleave", onLeave);
+      cleanups.push(() => {
+        a.removeEventListener("pointerenter", onEnter);
+        a.removeEventListener("pointerleave", onLeave);
+      });
     });
   }
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("astro:after-swap", () => initAdminMotion());
 }

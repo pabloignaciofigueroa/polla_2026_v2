@@ -8,7 +8,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { reducedMotion, revealOnScroll } from "@scripts/commonMotion";
 
-let initialized = false;
+let activeObservers: IntersectionObserver[] = [];
 
 function animateCounters(root: HTMLElement): void {
   if (reducedMotion()) return;
@@ -63,6 +63,7 @@ function syncTabsOnScroll(root: HTMLElement): void {
     { rootMargin: "-40% 0px -50% 0px", threshold: [0, 0.5, 1] },
   );
   sections.forEach((s) => io.observe(s.target));
+  activeObservers.push(io);
 }
 
 function animateLockGate(root: HTMLElement): void {
@@ -97,10 +98,12 @@ function animateLockGate(root: HTMLElement): void {
 }
 
 export function initEstadisticasMotion(): void {
-  if (initialized) return;
-  initialized = true;
   const root = document.querySelector<HTMLElement>(".view-estadisticas");
   if (!root) return;
+
+  // Limpia observers de un mount previo (SPA-nav).
+  activeObservers.forEach((o) => o.disconnect());
+  activeObservers = [];
 
   gsap.fromTo(
     root.querySelector<HTMLElement>(".view-estadisticas__title"),
@@ -138,4 +141,8 @@ export function initEstadisticasMotion(): void {
 
   // Refresca ScrollTrigger por si los islands `client:load` añaden contenido async.
   setTimeout(() => ScrollTrigger.refresh(), 800);
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("astro:after-swap", () => initEstadisticasMotion());
 }

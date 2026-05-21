@@ -7,7 +7,7 @@ import { attachTilt, type TiltHandle } from "@scripts/equiposCard3D";
  * Lifecycle:
  * - El módulo se carga UNA vez por sesión del browser. Con Astro ClientRouter
  *   las navegaciones SPA no re-ejecutan los `<script>` inline, pero sí disparan
- *   `astro:page-load`. Por eso nos auto-suscribimos a ese evento y volvemos a
+ *   `astro:after-swap`. Por eso nos auto-suscribimos a ese evento y volvemos a
  *   correr `initEquiposMotion()` en cada vuelta a /equipos (idempotente:
  *   primero limpia listeners viejos y luego adjunta al DOM actual).
  * - Cuando la página actual NO es /equipos (no hay `.view-equipos` en el DOM)
@@ -364,9 +364,9 @@ function closePanel() {
 }
 
 // Auto-suscripción al lifecycle de Astro ClientRouter.
-// `astro:page-load` se dispara en cada navegación SPA (incluyendo el primer load),
-// así que `initEquiposMotion()` se ejecuta automáticamente cuando se entra a /equipos
-// sin importar si fue hard-load o SPA-nav. La función es idempotente.
+// `astro:after-swap` dispara SOLO en navegaciones SPA, no en el hard-load inicial.
+// Eso evita la doble llamada del primer load (donde el <script> inline de EquiposView
+// ya invoca initEquiposMotion). En SPA-nav re-aplica idempotentemente al DOM nuevo.
 if (typeof document !== "undefined") {
-  document.addEventListener("astro:page-load", () => initEquiposMotion());
+  document.addEventListener("astro:after-swap", () => initEquiposMotion());
 }

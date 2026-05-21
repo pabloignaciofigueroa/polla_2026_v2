@@ -13,7 +13,7 @@
 import { gsap } from "gsap";
 import { reducedMotion } from "@scripts/commonMotion";
 
-let initialized = false;
+let activeObservers: MutationObserver[] = [];
 
 async function fireConfetti() {
   if (reducedMotion()) return;
@@ -104,6 +104,7 @@ function attachConfirmObserver(root: HTMLElement): void {
     wasConfirmed = isConfirmed;
   });
   obs.observe(hero, { attributes: true, attributeFilter: ["class"] });
+  activeObservers.push(obs);
 }
 
 function attachPortraitCrossFade(root: HTMLElement): void {
@@ -127,11 +128,16 @@ function attachPortraitCrossFade(root: HTMLElement): void {
     }
   });
   obs.observe(hero, { childList: true, subtree: true });
+  activeObservers.push(obs);
 }
 
 export function initCharacterMotion(): void {
   const root = document.querySelector<HTMLElement>(".view-character-select");
   if (!root) return;
+
+  // Limpia observers de un mount anterior (SPA-nav).
+  activeObservers.forEach((o) => o.disconnect());
+  activeObservers = [];
 
   // Permitir que el island React monte antes de animar.
   const tryRun = (attempt = 0) => {
@@ -139,7 +145,6 @@ export function initCharacterMotion(): void {
       runEntry(root);
       attachConfirmObserver(root);
       attachPortraitCrossFade(root);
-      initialized = true;
       return;
     }
     if (attempt < 30) {
@@ -147,5 +152,9 @@ export function initCharacterMotion(): void {
     }
   };
 
-  if (!initialized) tryRun();
+  tryRun();
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("astro:after-swap", () => initCharacterMotion());
 }

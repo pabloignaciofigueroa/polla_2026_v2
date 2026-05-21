@@ -46,3 +46,9 @@ export function initReglasMotion(): void {
     gsap.fromTo(ctaRow, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out", delay: 1.1 });
   }
 }
+
+// Re-anima al regresar a /reglas tras navegación SPA con ClientRouter.
+// after-swap solo dispara en SPA-nav (no en hard-load), evitando la doble entrada.
+if (typeof document !== "undefined") {
+  document.addEventListener("astro:after-swap", () => initReglasMotion());
+}
