@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Float } from "@react-three/drei";
 import * as THREE from "three";
@@ -6,15 +6,33 @@ import * as THREE from "three";
 /**
  * Trofeo procedural: cuerpo + copa + base, todo construido con primitivas.
  * Rota suave en idle, con luz ambiental + spotlights dorados.
+ * Reacciona al cursor con un cabeceo suave (lerp).
  */
 
 function Trophy() {
   const groupRef = useRef<THREE.Group>(null);
+  const mouseRef = useRef({ x: 0, y: 0 });
+  const reduced = useRef(false);
+
+  useEffect(() => {
+    reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const onMove = (e: MouseEvent) => {
+      mouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseRef.current.y = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    window.addEventListener("pointermove", onMove);
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
 
   useFrame((_, dt) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += dt * 0.35;
-    }
+    const g = groupRef.current;
+    if (!g) return;
+    g.rotation.y += dt * 0.35;
+    if (reduced.current) return;
+    const targetTiltX = mouseRef.current.y * 0.18;
+    const targetTiltZ = mouseRef.current.x * 0.12;
+    g.rotation.x += (targetTiltX - g.rotation.x) * dt * 2.4;
+    g.rotation.z += (targetTiltZ - g.rotation.z) * dt * 2.4;
   });
 
   const goldMat = useMemo(
