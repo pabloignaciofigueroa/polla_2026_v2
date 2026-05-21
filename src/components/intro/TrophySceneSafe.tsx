@@ -1,16 +1,11 @@
 import { Component, lazy, Suspense, useEffect, type ReactNode } from "react";
 
 /**
- * F07 — Wrapper de seguridad para la copa 3D del hero.
+ * Wrapper de seguridad para la copa 3D del hero.
  *
- * - Lazy-loads TrophyScene (three.js + drei) sólo cuando se monta.
- * - ErrorBoundary atrapa fallos de WebGL/GPU y degrada al SVG dorado.
- * - Respeta `prefers-reduced-motion`: si el usuario lo activa, salta
- *   directo al fallback sin tocar la GPU.
- * - Detecta WebGL apagado: idem.
- *
- * El render del page no se bloquea: el fallback aparece instantáneo
- * y el 3D toma su lugar cuando carga.
+ * Lazy-loads TrophyScene y evita que fallos de WebGL/GPU rompan el hero.
+ * No hay fallback visual SVG: si no hay WebGL o el usuario prefiere
+ * reduced-motion, simplemente no se muestra copa.
  */
 
 const LazyTrophyScene = lazy(() => import("./TrophyScene"));
@@ -34,7 +29,7 @@ class TrophyErrorBoundary extends Component<{ children: ReactNode }, { failed: b
 
   componentDidCatch(error: unknown) {
     if (typeof console !== "undefined") {
-      console.warn("[TrophyScene] 3D falló, mostrando fallback SVG.", error);
+      console.warn("[TrophyScene] 3D fallo; se oculta la copa.", error);
     }
   }
 

@@ -309,20 +309,11 @@
   filter: drop-shadow(0 24px 60px rgba(255, 209, 102, 0.45));
 }
 
-.view-home__trophy-fallback,
 .view-home__trophy-scene {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-}
-
-.view-home__trophy-fallback {
-  z-index: 1;
-  opacity: 0.98;
-  transition:
-    opacity 260ms var(--ease-out),
-    transform 260ms var(--ease-out);
 }
 
 .view-home__trophy-scene {
@@ -331,11 +322,6 @@
 
 .view-home__trophy-scene:empty {
   display: none;
-}
-
-.view-home__trophy.is-3d-ready .view-home__trophy-fallback {
-  opacity: 0.22;
-  transform: scale(1.03);
 }
 
 /* Halo dorado expandido detrás de la copa para que destaque sobre el estadio */

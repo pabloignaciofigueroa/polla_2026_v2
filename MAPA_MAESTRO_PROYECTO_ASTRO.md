@@ -13,7 +13,7 @@
 - **Estado:** mapa actualizado tras aplicar la "Revisión WOW" de Claude Design.
 - **Cambios detectados desde mapa anterior:**
   - **Editados:** TopBar (8 entradas, sin "Ver otros"), Stats/Rules/MatchDay views, predictionStore (+`unlockForEdit`), TrophyIntro, MatchDayHero/Stadium/KeyPlayer, CharacterSelectIsland, PredictionWizardIsland, AdminPanelIsland, CSS reglas y partido-fecha, motion scripts.
-  - **Archivos nuevos:** `ResetRequestsPanel`, `RequestUnlockModal`, `ProgressBlocks`, `StatsLockGate`, `RulesBoard`, `TrophyFallback`, `TrophySceneSafe`, `resetRequestStore`, `keyPlayers`.
+  - **Archivos nuevos:** `ResetRequestsPanel`, `RequestUnlockModal`, `ProgressBlocks`, `StatsLockGate`, `RulesBoard`, `TrophySceneSafe`, `resetRequestStore`, `keyPlayers`.
   - **Huérfanos pendientes de limpieza:** `CharacterCard.astro`, `CharacterSheet.astro`, `PredictionLockNotice.astro`, `RankingGate.astro` (ya no se importan).
 - **Archivos clave para releer si la estructura cambia:** `src/pages/`, `src/components/views/`, `src/components/layout/TopBar.astro`, `src/data/equipos.ts`.
 
@@ -203,7 +203,7 @@ Cada `*View.astro` importa su propia CSS, sus componentes y dispara su `*Motion.
 
 | Sección | Carpeta | Archivos clave |
 |---|---|---|
-| Intro / Home | `components/intro/` | `TrophyIntro.astro` (wrapper minimal), **`TrophySceneSafe.tsx` 🆕** (lazy + ErrorBoundary + reduced-motion + WebGL detection), **`TrophyFallback.tsx` 🆕** (SVG dorado original), `TrophyScene.tsx` (R3F, 127L), `ArcadeStartPanel.astro` |
+| Intro / Home | `components/intro/` | `TrophyIntro.astro` (wrapper minimal), **`TrophySceneSafe.tsx` 🆕** (lazy + ErrorBoundary + reduced-motion + WebGL detection; solo 3D), `TrophyScene.tsx` (R3F, 127L), `ArcadeStartPanel.astro` |
 | Equipos (álbum) | `components/equipos/` | `TeamCard.astro` (68L), `TeamGrid.astro`, `TeamDetailPanel.astro` (100L), `TeamMotionFrame.astro` (73L) |
 | Selección personaje | `components/character-select/` | `CharacterSelectIsland.tsx` (rediseñado: 5 columnas, glow lateral, sin velos negros, idle animation), `CharacterScreenIsland.tsx`, `CharacterConfirmModal.tsx`. ⚠ Huérfanos sin importadores: `CharacterCard.astro`, `CharacterSheet.astro` |
 | Predicciones (wizard) | `components/predictions/` | `PredictionWizardIsland.tsx` (**566L** ⚠ — ahora con redirect a `/estadisticas` al confirmar + lock-notice inline + `RequestUnlockModal`), **`ProgressBlocks.tsx` 🆕** (barra 5 bloques: 01 Grupos · 02 Clasificados · 03/04 V2 · 05 Confirmar), **`RequestUnlockModal.tsx` 🆕** (solicitar desbloqueo al admin), `AutoFillControls.tsx`, `GroupNavigator.tsx`, `GroupWinnersPicker.tsx`, `MatchPredictionRow.tsx`, `ReviewPredictions.tsx`. ⚠ Huérfano: `PredictionLockNotice.astro` |
@@ -496,7 +496,6 @@ Cada `*View.astro` importa su propia CSS, sus componentes y dispara su `*Motion.
 | **Hero del Inicio (textos)** | `src/components/views/HomeView.astro` | `src/styles/views/home.css` | TopBar, tokens, MainLayout |
 | **Animación del Home** | `src/scripts/views/homeMotion.ts` | `home.css` | `pageTransitions.ts` |
 | **Trofeo 3D** | `src/components/intro/TrophyScene.tsx` | `src/lib/three/trophyMaterial.ts` | otras vistas |
-| **Trofeo fallback (SVG/reduced-motion/sin WebGL)** | `src/components/intro/TrophyFallback.tsx` | `TrophySceneSafe.tsx` (gating) | `TrophyScene.tsx` |
 | **Wrapper de seguridad del trofeo (ErrorBoundary)** | `src/components/intro/TrophySceneSafe.tsx` | `TrophyIntro.astro` | `pageTransitions.ts` |
 | **Cards de Equipos** | `src/components/equipos/TeamCard.astro` | `src/styles/views/equipos.css`, `src/data/equipos.ts` | `TopBar`, layout |
 | **Datos de un equipo (texto/tags)** | `src/data/equipos_mundial_2026_info.json` | `src/data/equipos.ts` (si cambias schema) | otros JSON |

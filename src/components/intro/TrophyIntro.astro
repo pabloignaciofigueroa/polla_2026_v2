@@ -1,14 +1,10 @@
 ---
 import TrophySceneSafe from "./TrophySceneSafe.tsx";
-import TrophyFallback from "./TrophyFallback.tsx";
 ---
 
 <div class="view-home__trophy">
   <div class="view-home__trophy-glow"></div>
   <div class="view-home__trophy-canvas">
-    <div class="view-home__trophy-fallback" aria-hidden="true">
-      <TrophyFallback />
-    </div>
     <div class="view-home__trophy-scene" aria-hidden="true">
       <TrophySceneSafe client:only="react" />
     </div>
