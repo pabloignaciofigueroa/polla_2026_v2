@@ -79,13 +79,42 @@ function runEntryTimeline(root: HTMLElement, cards: HTMLElement[]) {
   if (groupTitles.length) {
     tl.fromTo(groupTitles, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.035 }, "<0.1");
   }
+  // Cards: las primeras visibles entran con la timeline inicial.
+  // El resto se revela al cruzar el viewport via ScrollTrigger.
   if (cards.length) {
+    const VISIBLE_AT_START = 12;
+    const firstBatch = cards.slice(0, VISIBLE_AT_START);
+    const restBatch = cards.slice(VISIBLE_AT_START);
+
     tl.fromTo(
-      cards,
+      firstBatch,
       { opacity: 0, y: 42, rotateX: -16, scale: 0.94 },
-      { opacity: 1, y: 0, rotateX: 0, scale: 1, duration: 0.55, ease: "back.out(1.25)", stagger: 0.018 },
+      { opacity: 1, y: 0, rotateX: 0, scale: 1, duration: 0.55, ease: "back.out(1.25)", stagger: 0.04 },
       "<0.05",
     );
+
+    if (restBatch.length) {
+      // Estado inicial oculto para las que no entran en la primera tanda.
+      gsap.set(restBatch, { opacity: 0, y: 42, rotateX: -16, scale: 0.94 });
+      // ScrollTrigger por bloques: cuando una card cruza el 88% del viewport, entra.
+      import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
+        ScrollTrigger.batch(restBatch, {
+          start: "top 88%",
+          onEnter: (batch) =>
+            gsap.to(batch, {
+              opacity: 1,
+              y: 0,
+              rotateX: 0,
+              scale: 1,
+              duration: 0.55,
+              ease: "back.out(1.25)",
+              stagger: 0.05,
+              overwrite: "auto",
+            }),
+          once: true,
+        });
+      });
+    }
   }
 }
 

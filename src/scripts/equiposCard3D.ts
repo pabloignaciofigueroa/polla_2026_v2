@@ -11,8 +11,8 @@
 
 import { gsap } from "gsap";
 
-const MAX_TILT_DEG = 8;
-const MAX_PARALLAX_PX = 8;
+const MAX_TILT_DEG = 6;
+const MAX_PARALLAX_PX = 7;
 
 export interface TiltHandle {
   dispose(): void;
@@ -42,10 +42,10 @@ export function attachTilt(card: HTMLElement): TiltHandle {
   if (!innerEl) return { dispose: () => undefined };
   const inner: HTMLElement = innerEl;
 
-  const quickRotX = gsap.quickTo(inner, "rotateX", { duration: 0.4, ease: "power3.out" });
-  const quickRotY = gsap.quickTo(inner, "rotateY", { duration: 0.4, ease: "power3.out" });
-  const quickImgX = img ? gsap.quickTo(img, "x", { duration: 0.5, ease: "power3.out" }) : null;
-  const quickImgY = img ? gsap.quickTo(img, "y", { duration: 0.5, ease: "power3.out" }) : null;
+  const quickRotX = gsap.quickTo(inner, "rotateX", { duration: 0.55, ease: "power3.out" });
+  const quickRotY = gsap.quickTo(inner, "rotateY", { duration: 0.55, ease: "power3.out" });
+  const quickImgX = img ? gsap.quickTo(img, "x", { duration: 0.65, ease: "power3.out" }) : null;
+  const quickImgY = img ? gsap.quickTo(img, "y", { duration: 0.65, ease: "power3.out" }) : null;
 
   function onPointerMove(ev: PointerEvent) {
     const rect = card.getBoundingClientRect();
@@ -70,11 +70,11 @@ export function attachTilt(card: HTMLElement): TiltHandle {
     gsap.to(inner, {
       rotateX: 0,
       rotateY: 0,
-      duration: 0.5,
-      ease: "power3.out",
+      duration: 0.75,
+      ease: "power2.out",
     });
     if (img) {
-      gsap.to(img, { x: 0, y: 0, duration: 0.5, ease: "power3.out" });
+      gsap.to(img, { x: 0, y: 0, duration: 0.75, ease: "power2.out" });
     }
     inner.style.setProperty("--mouse-x", "50%");
     inner.style.setProperty("--mouse-y", "50%");
