@@ -32,3 +32,7 @@ export const STADIUMS: Stadium[] = [
 export function getStadium(id: string): Stadium | undefined {
   return STADIUMS.find((s) => s.id === id);
 }
+
+export function getStadiumImagePath(id: string): string {
+  return `/stadiums/${id.toLowerCase()}.jpg`;
+}

@@ -1,14 +1,10 @@
 /**
- * Home motion — coreografía completa del Inicio:
- *  1. Letras del título entran una por una.
- *  2. Eyebrow se desliza desde la izquierda.
- *  3. Subtitle aparece con fade.
- *  4. CTA crece con bounce y empieza pulso infinito.
- *  5. Trofeo flota suavemente.
- *  6. Ticker arranca su scroll lateral.
- *  7. Stat rows se revelan en stagger al cruzar el viewport.
- *  8. Hover sobre el ticker acelera el scroll temporalmente.
- *  9. Parallax sutil del puntero sobre el hero.
+ * Home motion:
+ * 1. Letras del titulo entran una por una.
+ * 2. Ruta del jugador y accesos de apoyo entran en stagger.
+ * 3. CTA principal aparece bajo la copa y mantiene pulso sutil.
+ * 4. Trofeo flota suavemente.
+ * 5. Ticker queda vivo sin competir con el flujo principal.
  */
 
 import { gsap } from "gsap";
@@ -29,77 +25,74 @@ export function initHomeMotion(): void {
   const title = root.querySelector(".view-home__title");
   const letters = title?.querySelectorAll<HTMLElement>(".view-home__title-letter") ?? [];
   const eyebrow = root.querySelector<HTMLElement>(".view-home__eyebrow");
-  const subtitle = root.querySelector<HTMLElement>(".view-home__subtitle");
+  const routeTitle = root.querySelector<HTMLElement>(".view-home__route h2");
+  const routeCards = root.querySelectorAll<HTMLElement>(".view-home__route-card");
+  const supportCards = root.querySelectorAll<HTMLElement>(".view-home__support-card");
   const cta = root.querySelector<HTMLElement>(".view-home__cta");
-  const secondary = root.querySelector<HTMLElement>(".view-home__secondary");
   const trophy = root.querySelector<HTMLElement>(".view-home__trophy");
-  const stats = root.querySelector<HTMLElement>(".view-home__stats");
-  const statRows = root.querySelectorAll<HTMLElement>(".view-home__stat-row");
   const ticker = root.querySelector<HTMLElement>(".view-home__ticker");
 
   const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
   if (eyebrow) {
-    tl.fromTo(
-      eyebrow,
-      { opacity: 0, x: -24 },
-      { opacity: 1, x: 0, duration: 0.5 },
-      0,
-    );
+    tl.fromTo(eyebrow, { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.42 }, 0);
   }
 
   if (letters.length) {
     tl.fromTo(
       letters,
-      { y: 80, opacity: 0, rotateZ: -8 },
+      { y: 68, opacity: 0, rotateZ: -6 },
       {
         y: 0,
         opacity: 1,
         rotateZ: 0,
-        duration: 0.7,
-        stagger: { each: 0.04, from: "start" },
-        ease: "back.out(1.6)",
+        duration: 0.62,
+        stagger: { each: 0.032, from: "start" },
+        ease: "back.out(1.45)",
       },
-      0.1,
+      0.08,
     );
   }
 
-  if (subtitle) {
-    tl.fromTo(subtitle, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6 }, 0.6);
+  if (routeTitle) {
+    tl.fromTo(routeTitle, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.38 }, 0.52);
   }
 
-  if (cta) {
+  if (routeCards.length) {
     tl.fromTo(
-      cta,
-      { scale: 0.6, opacity: 0 },
-      { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(1.8)" },
-      0.75,
-    ).add(() => {
-      if (reducedMotion()) return;
-      gsap.to(cta, {
-        scale: 1.04,
-        duration: 1.2,
-        ease: "sine.inOut",
-        yoyo: true,
-        repeat: -1,
-      });
-    });
+      routeCards,
+      { opacity: 0, y: 18, scale: 0.96, filter: "blur(6px)" },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        filter: "blur(0px)",
+        duration: 0.48,
+        stagger: 0.06,
+      },
+      0.62,
+    );
   }
 
-  if (secondary) {
-    tl.fromTo(secondary, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5 }, 0.9);
+  if (supportCards.length) {
+    tl.fromTo(
+      supportCards,
+      { opacity: 0, y: 12, scale: 0.97 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.38, stagger: 0.05 },
+      0.86,
+    );
   }
 
   if (trophy) {
     tl.fromTo(
       trophy,
-      { opacity: 0, scale: 0.85, y: 30 },
-      { opacity: 1, scale: 1, y: 0, duration: 1, ease: "power4.out" },
-      0.2,
+      { opacity: 0, scale: 0.9, y: 24 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.82, ease: "power4.out" },
+      0.18,
     ).add(() => {
       if (reducedMotion()) return;
       gsap.to(trophy, {
-        y: "-=14",
+        y: "-=12",
         duration: 3.5,
         ease: "sine.inOut",
         yoyo: true,
@@ -108,29 +101,24 @@ export function initHomeMotion(): void {
     });
   }
 
-  if (stats) {
-    tl.fromTo(stats, { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.55 }, 0.95);
+  if (cta) {
+    tl.fromTo(
+      cta,
+      { scale: 0.94, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.46, ease: "back.out(1.45)" },
+      0.78,
+    ).add(() => {
+      if (reducedMotion()) return;
+      gsap.to(cta, {
+        scale: 1.025,
+        duration: 1.25,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
+      });
+    });
   }
 
-  // Reveal en cascada de los stat rows al cruzar viewport (no en el load
-  // inicial — el panel completo entra primero; los rows se animan internamente).
-  if (statRows.length && !reducedMotion()) {
-    gsap.fromTo(
-      statRows,
-      { opacity: 0, y: 12, filter: "blur(6px)" },
-      {
-        opacity: 1,
-        y: 0,
-        filter: "blur(0px)",
-        duration: 0.55,
-        delay: 1.1,
-        stagger: 0.08,
-        ease: "power3.out",
-      },
-    );
-  }
-
-  // Hover acelera el ticker (modifica CSS var, se interpola por transition).
   if (ticker && !reducedMotion()) {
     const track = ticker.querySelector<HTMLElement>(".view-home__ticker-track");
     if (track) {
@@ -149,7 +137,6 @@ export function initHomeMotion(): void {
     }
   }
 
-  // Parallax sutil del puntero sobre el hero (translate del título y stats).
   if (!reducedMotion()) {
     const copy = root.querySelector<HTMLElement>(".view-home__copy");
     let raf = 0;
@@ -165,10 +152,7 @@ export function initHomeMotion(): void {
       current.x += (target.x - current.x) * 0.08;
       current.y += (target.y - current.y) * 0.08;
       if (copy) {
-        copy.style.transform = `translate3d(${current.x * 6}px, ${current.y * 4}px, 0)`;
-      }
-      if (stats) {
-        stats.style.transform = `translate3d(${current.x * -10}px, ${current.y * -6}px, 0)`;
+        copy.style.transform = `translate3d(${current.x * 5}px, ${current.y * 3}px, 0)`;
       }
       if (Math.abs(target.x - current.x) > 0.001 || Math.abs(target.y - current.y) > 0.001) {
         raf = requestAnimationFrame(loop);
@@ -193,6 +177,8 @@ function initHomeParticles(root: HTMLElement) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
+  let animationFrame = 0;
+
   function resize() {
     const r = root.getBoundingClientRect();
     canvas!.width = r.width * window.devicePixelRatio;
@@ -202,6 +188,10 @@ function initHomeParticles(root: HTMLElement) {
   }
   resize();
   window.addEventListener("resize", resize);
+  cleanups.push(() => {
+    window.removeEventListener("resize", resize);
+    cancelAnimationFrame(animationFrame);
+  });
 
   type P = { x: number; y: number; vx: number; vy: number; r: number; a: number };
   const particles: P[] = Array.from({ length: 40 }, () => spawn(canvas));
@@ -232,8 +222,7 @@ function initHomeParticles(root: HTMLElement) {
       ctx.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2);
       ctx.fill();
     }
-    requestAnimationFrame(frame);
+    animationFrame = requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  animationFrame = requestAnimationFrame(frame);
 }
-

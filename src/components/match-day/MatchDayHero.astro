@@ -1,21 +1,18 @@
 ---
 /**
- * F06 — Partido de la fecha con jugadores protagonistas.
+ * Partido de la fecha — wireframe previa épica.
  *
- * Composición VS:
- *   - Equipo A entra desde la izquierda
- *   - VS pulsante al centro
- *   - Equipo B entra desde la derecha
- *   - Cada equipo muestra 2-3 jugadores clave (data curada o "Por confirmar")
- *
- * El estadio se renderiza como footer cinematográfico (StadiumPanel /
- * StadiumScene en MatchDayView), no compite con el partido.
+ * Composición:
+ *   - Strip de metadata con iconos SVG inline minimal.
+ *   - 3 columnas: Team A (acento rojo) | Center (VS + countdown integrado) | Team B (acento azul).
+ *   - Avatares de jugadores como silueta SVG.
  */
 import { getFeaturedMatch } from "@data/worldcup/matches";
 import { getTeam } from "@data/worldcup/teams";
 import { getStadium } from "@data/worldcup/stadiums";
 import { getKeyPlayers, type KeyPlayer } from "@data/worldcup/keyPlayers";
 import { getMatchInsight } from "@data/worldcup/matchInsights";
+import CountdownIsland from "@components/match-day/CountdownIsland";
 
 const match = getFeaturedMatch();
 const home = getTeam(match.homeTeamId)!;
@@ -38,13 +35,51 @@ const awayPlayers: KeyPlayer[] = getKeyPlayers(away.id) ?? [
 ];
 ---
 
-<div class="match-strip">
-  <span class="match-strip__chip match-strip__chip--live">EN VIVO MAÑANA</span>
-  <span class="match-strip__chip">Fase grupos · {match.groupCode ? `Grupo ${match.groupCode}` : "Eliminatoria"}</span>
-  <span class="match-strip__sep"></span>
-  <span class="match-strip__meta">📅 {dateStr}</span>
-  <span class="match-strip__meta">⏰ {timeStr} hrs (Chile)</span>
-  {stadium && <span class="match-strip__meta">📍 {stadium.city}, {stadium.country}</span>}
+<div class="match-strip" role="list">
+  <span class="match-strip__chip match-strip__chip--live" role="listitem">
+    <span class="match-strip__live-dot" aria-hidden="true"></span>
+    En vivo mañana
+  </span>
+
+  <span class="match-strip__chip" role="listitem">
+    <svg class="match-strip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 9h12V5H6v4Z" />
+      <path d="M6 9c0 4 2 7 6 7s6-3 6-7" />
+      <path d="M4 5h2v4a3 3 0 0 1-3-3" />
+      <path d="M20 5h-2v4a3 3 0 0 0 3-3" />
+      <path d="M10 16v3h4v-3" />
+      <path d="M8 22h8" />
+    </svg>
+    {match.groupCode ? `Fase de grupos · Grupo ${match.groupCode}` : "Eliminatoria"}
+  </span>
+
+  <span class="match-strip__chip" role="listitem">
+    <svg class="match-strip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 9h18" />
+      <path d="M8 3v4" />
+      <path d="M16 3v4" />
+    </svg>
+    {dateStr}
+  </span>
+
+  <span class="match-strip__chip" role="listitem">
+    <svg class="match-strip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+    {timeStr} hrs (Chile)
+  </span>
+
+  {stadium && (
+    <span class="match-strip__chip" role="listitem">
+      <svg class="match-strip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </svg>
+      {stadium.city}, {stadium.country}
+    </span>
+  )}
 </div>
 
 <div class="vs-card vs-card--keyplayers" data-team-a={home.id} data-team-b={away.id}>
@@ -64,20 +99,26 @@ const awayPlayers: KeyPlayer[] = getKeyPlayers(away.id) ?? [
         {homePlayers.slice(0, 3).map((p) => (
           <li class="vs-card__player">
             <span class="vs-card__player-portrait" aria-hidden="true">
-              <span class="vs-card__player-role">{p.role}</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="9" r="3.5" />
+                <path d="M5 19c0-3 3.5-5 7-5s7 2 7 5" />
+              </svg>
             </span>
             <span class="vs-card__player-name">{p.name}</span>
+            <span class="vs-card__player-role" data-role={p.role}>{p.role}</span>
           </li>
         ))}
       </ul>
     </div>
   </div>
 
-  <!-- VS center -->
+  <!-- CENTER — VS + countdown integrado -->
   <div class="vs-card__center">
     <span class="vs-card__round">{insight.tone}</span>
-    <div class="vs-card__vs">VS</div>
-    <span class="vs-card__hint">{insight.summary}</span>
+    <div class="vs-card__vs-wrap">
+      <span class="vs-card__vs">VS</span>
+    </div>
+    <CountdownIsland client:load kickoffISO={match.kickoffAt} variant="integrated" />
   </div>
 
   <!-- TEAM B -->
@@ -95,9 +136,13 @@ const awayPlayers: KeyPlayer[] = getKeyPlayers(away.id) ?? [
       <ul class="vs-card__players-list">
         {awayPlayers.slice(0, 3).map((p) => (
           <li class="vs-card__player vs-card__player--right">
+            <span class="vs-card__player-role" data-role={p.role}>{p.role}</span>
             <span class="vs-card__player-name">{p.name}</span>
             <span class="vs-card__player-portrait" aria-hidden="true">
-              <span class="vs-card__player-role">{p.role}</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="9" r="3.5" />
+                <path d="M5 19c0-3 3.5-5 7-5s7 2 7 5" />
+              </svg>
             </span>
           </li>
         ))}

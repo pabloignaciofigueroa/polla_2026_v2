@@ -8,6 +8,7 @@ const panelTeams = teams.map((team) => ({
   groupCode: team.groupCode,
   formaciones: team.formaciones,
   titulo: team.titulo,
+  informacion_secundaria: team.informacion_secundaria,
   informacion_terciaria: team.informacion_terciaria,
   especial: team.especial,
   image: team.image,
@@ -61,6 +62,7 @@ const panelTeams = teams.map((team) => ({
         </header>
 
         <p class="team-panel__terciaria" data-team-tertiary></p>
+        <p class="team-panel__description" data-team-description></p>
 
         <div class="team-panel__pair">
           <div class="team-panel__cell team-panel__cell--good">

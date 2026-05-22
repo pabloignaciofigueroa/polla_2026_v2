@@ -1,40 +1,35 @@
 ---
 /**
- * F06 — KeyPlayerPanel ya no es un panel aparte: los jugadores viven
- * dentro de MatchDayHero. Este componente queda como mini-tarjeta
- * lateral con la "narrativa" del partido y los DTs.
+ * Lectura del partido — franja horizontal compacta debajo del bloque VS.
+ *
+ * Solo summary + 2 bullets. Sin DTs (decisión cerrada con el usuario).
  */
 import { getFeaturedMatch } from "@data/worldcup/matches";
-import { getTeam } from "@data/worldcup/teams";
-import { getTeamInfo } from "@data/worldcup/teamInfo";
 import { getMatchInsight } from "@data/worldcup/matchInsights";
 
 const match = getFeaturedMatch();
-const home = getTeam(match.homeTeamId)!;
-const away = getTeam(match.awayTeamId)!;
-const homeInfo = getTeamInfo(home.id);
-const awayInfo = getTeamInfo(away.id);
 const insight = getMatchInsight(match);
 ---
 
-<div class="match-narrative">
-  <span class="match-narrative__eyebrow">Lectura del partido</span>
+<aside class="match-narrative" aria-label="Lectura del partido">
+  <span class="match-narrative__icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5" y="4" width="14" height="18" rx="2" />
+      <path d="M9 4v2h6V4" />
+      <path d="M9 11h6" />
+      <path d="M9 15h4" />
+    </svg>
+  </span>
+
+  <div class="match-narrative__head">
+    <span class="match-narrative__eyebrow">Lectura<br />del partido</span>
+  </div>
+
   <p class="match-narrative__copy">{insight.summary}</p>
 
   <ul class="match-narrative__notes">
-    {insight.notes.slice(0, 3).map((note) => (
+    {insight.notes.slice(0, 2).map((note) => (
       <li>{note}</li>
     ))}
   </ul>
-
-  <dl class="match-narrative__dts">
-    <div>
-      <dt>DT · {home.shortName}</dt>
-      <dd>{homeInfo.coach}</dd>
-    </div>
-    <div>
-      <dt>DT · {away.shortName}</dt>
-      <dd>{awayInfo.coach}</dd>
-    </div>
-  </dl>
-</div>
+</aside>

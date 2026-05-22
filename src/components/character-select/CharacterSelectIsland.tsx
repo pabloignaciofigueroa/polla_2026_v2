@@ -1,12 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { PARTICIPANTS_MOCK } from "@data/secplan/participants";
-import { CHARACTER_STATS } from "@data/secplan/characterStats";
 import { usePredictionStore } from "@stores/predictionStore";
-
-interface Props {
-  onConfirm?: () => void;
-}
+import CharacterConfirmModal from "./CharacterConfirmModal";
 
 type Participant = (typeof PARTICIPANTS_MOCK)[number];
 
@@ -14,63 +10,78 @@ function findStoredParticipant(participantId: string | null, characterId: string
   return PARTICIPANTS_MOCK.find((p) => p.id === participantId && p.characterId === characterId) ?? null;
 }
 
-function StatBar({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="fighter-stat" style={{ "--stat-value": `${value}%` } as CSSProperties}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      <i aria-hidden="true" />
-    </div>
-  );
-}
-
-export default function CharacterSelectIsland({ onConfirm }: Props) {
+export default function CharacterSelectIsland() {
   const { participantId, characterId, selectCharacter, isLocked } = usePredictionStore();
+
   const stored = useMemo(
     () => findStoredParticipant(participantId, characterId),
     [participantId, characterId],
   );
+
   const featured = useMemo(
-    () => PARTICIPANTS_MOCK.find((p) => p.id === "p12") ?? PARTICIPANTS_MOCK[0] ?? null,
+    () => PARTICIPANTS_MOCK.find((p) => p.id === "p8") ?? PARTICIPANTS_MOCK[0] ?? null,
     [],
   );
 
   const [selected, setSelected] = useState<Participant | null>(() => stored ?? featured);
-  const [confirmed, setConfirmed] = useState<Participant | null>(() => stored);
+  const [modalOpen, setModalOpen] = useState(false);
 
-  const selectedStats = useMemo(
-    () => CHARACTER_STATS.find((s) => s.characterId === selected?.characterId),
-    [selected],
+  useEffect(() => {
+    if (stored) setSelected(stored);
+  }, [stored]);
+
+  const isStoredSelection = Boolean(
+    stored && selected && stored.id === selected.id && stored.characterId === selected.characterId,
   );
 
   function pick(participant: Participant) {
     if (isLocked) return;
     setSelected(participant);
-    setConfirmed((current) => (current?.id === participant.id ? current : null));
-    selectCharacter(participant.characterId, participant.id);
   }
 
-  function confirm() {
+  function openConfirm() {
     if (!selected || isLocked) return;
-    selectCharacter(selected.characterId, selected.id);
-    setConfirmed(selected);
+    setModalOpen(true);
   }
 
-  const isConfirmedSelection = Boolean(confirmed && selected && confirmed.id === selected.id);
+  function cancelConfirm() {
+    setModalOpen(false);
+  }
+
+  function confirmAndGo() {
+    if (!selected) return;
+    selectCharacter(selected.characterId, selected.id);
+    setModalOpen(false);
+    window.setTimeout(() => {
+      window.location.assign("/predicciones");
+    }, 320);
+  }
+
+  function goToPredictions() {
+    window.location.assign("/predicciones");
+  }
+
+  const ctaMode: "empty" | "confirm" | "goto" = !selected
+    ? "empty"
+    : isStoredSelection
+      ? "goto"
+      : "confirm";
+
+  const heroClassName = [
+    "fighter-hero",
+    isStoredSelection ? "is-confirmed" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <section className="arcade-character-select" aria-label="Seleccion de personaje">
       <div className="fighter-stage">
         <aside
-          className={`fighter-hero${isConfirmedSelection ? " is-confirmed" : ""}`}
+          className={heroClassName}
           style={{ "--player-color": selected?.color ?? "#ffd166" } as CSSProperties}
         >
-          <div className="fighter-hero__meta">
-            <span>Player selected</span>
-            <strong>{selected ? `P${selected.id.replace("p", "")}` : "P00"}</strong>
-          </div>
-
-          {selected ? (
+          {selected && (
             <div className="fighter-hero__content" key={selected.id}>
               <div className="fighter-portrait">
                 <div className="fighter-portrait__frame">
@@ -80,72 +91,40 @@ export default function CharacterSelectIsland({ onConfirm }: Props) {
                     <span>{selected.initials}</span>
                   )}
                 </div>
-                {isConfirmedSelection && <span className="fighter-portrait__badge">Elegido</span>}
               </div>
-
-              <div className="fighter-copy">
-                <p className="fighter-copy__alias">{selected.alias}</p>
-                <h2>{selected.name}</h2>
-                <p>
-                  Perfil SECPLAN listo para entrar a la cabina mundialera. Elige con calma,
-                  confirma y bloquea tu identidad de juego.
-                </p>
-
-                {selectedStats && (
-                  <div className="fighter-stats" aria-label="Estadisticas del personaje">
-                    <StatBar label="Vel" value={selectedStats.speed} />
-                    <StatBar label="Pot" value={selectedStats.power} />
-                    <StatBar label="Suerte" value={selectedStats.luck} />
-                    <StatBar label="Vis" value={selectedStats.vision} />
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="fighter-empty">
-              <strong>?</strong>
-              <span>Escoge tu jugador</span>
+              <h2 className="fighter-hero__name">{selected.name}</h2>
             </div>
           )}
 
           <div className="fighter-actions">
-            <button
-              type="button"
-              className="fighter-confirm"
-              disabled={!selected || isLocked}
-              onClick={confirm}
-            >
-              {!selected
-                ? "Elige un jugador"
-                : isConfirmedSelection
-                  ? "Seleccion confirmada"
-                  : "Confirmar seleccion"}
-            </button>
-
-            <button
-              type="button"
-              className="fighter-continue"
-              disabled={!isConfirmedSelection}
-              onClick={() => onConfirm?.()}
-            >
-              Continuar a predicciones
-            </button>
+            {ctaMode === "goto" ? (
+              <button
+                type="button"
+                className="fighter-cta fighter-cta--goto"
+                onClick={goToPredictions}
+              >
+                <span aria-hidden="true">▶</span>
+                Ir a predicciones
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="fighter-cta fighter-cta--confirm"
+                disabled={ctaMode === "empty" || isLocked}
+                onClick={openConfirm}
+              >
+                <span aria-hidden="true">✓</span>
+                {ctaMode === "empty" ? "Elige un jugador" : "Confirmar selección"}
+              </button>
+            )}
           </div>
         </aside>
 
         <section className="fighter-roster" aria-label="14 jugadores SECPLAN">
-          <header className="fighter-roster__header">
-            <div>
-              <span>Select your fighter</span>
-              <h3>14 SECPLAN</h3>
-            </div>
-            <p>Navega, elige y confirma</p>
-          </header>
-
           <div className="fighter-grid" role="list">
             {PARTICIPANTS_MOCK.map((participant) => {
               const isSelected = selected?.id === participant.id;
-              const isConfirmed = confirmed?.id === participant.id;
+              const isConfirmed = isStoredSelection && stored?.id === participant.id;
 
               return (
                 <button
@@ -154,9 +133,9 @@ export default function CharacterSelectIsland({ onConfirm }: Props) {
                   className={`fighter-card${isSelected ? " is-selected" : ""}${isConfirmed ? " is-confirmed" : ""}`}
                   style={{ "--player-color": participant.color } as CSSProperties}
                   onClick={() => pick(participant)}
-                  disabled={isLocked}
+                  disabled={isLocked && !isConfirmed}
                   aria-pressed={isSelected}
-                  title={`${participant.name} - ${participant.alias}`}
+                  title={participant.name}
                 >
                   <span className="fighter-card__photo">
                     {participant.imagePath ? (
@@ -165,15 +144,20 @@ export default function CharacterSelectIsland({ onConfirm }: Props) {
                       <strong>{participant.initials}</strong>
                     )}
                   </span>
-                  <span className="fighter-card__alias">{participant.alias}</span>
                   <span className="fighter-card__name">{participant.name}</span>
-                  {isConfirmed && <span className="fighter-card__tag">Elegido</span>}
                 </button>
               );
             })}
           </div>
         </section>
       </div>
+
+      <CharacterConfirmModal
+        open={modalOpen}
+        characterName={selected?.name ?? ""}
+        onCancel={cancelConfirm}
+        onConfirm={confirmAndGo}
+      />
     </section>
   );
 }

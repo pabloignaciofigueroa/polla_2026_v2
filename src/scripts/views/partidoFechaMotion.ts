@@ -89,28 +89,43 @@ export function initPartidoFechaMotion(): void {
   if (strip) {
     gsap.fromTo(strip, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", delay: 0.6 });
   }
-  const grid = root.querySelectorAll<HTMLElement>(".match-day-grid > *");
-  if (grid.length) {
-    gsap.fromTo(grid, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power3.out", delay: 1.0 });
+
+  // Countdown integrado: entrada con fade + stagger.
+  const countdownCells = root.querySelectorAll<HTMLElement>(".countdown--integrated .countdown__cell");
+  if (countdownCells.length && !reducedMotion()) {
+    gsap.fromTo(
+      countdownCells,
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power2.out", delay: 0.95 },
+    );
   }
 
-  // Footer estadio: aparece con scan dorado lento + parallax al scroll.
+  // Franja "Lectura del partido"
+  const narrative = root.querySelector<HTMLElement>(".match-narrative");
+  if (narrative) {
+    gsap.fromTo(narrative, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out", delay: 1.0 });
+  }
+
+  // Sede del partido: fade-in + parallax muy suave del background-position.
   const stadium = root.querySelector<HTMLElement>(".stadium-footer");
   if (stadium) {
-    gsap.fromTo(stadium, { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power2.out", delay: 1.2 });
+    gsap.fromTo(stadium, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.9, ease: "power2.out", delay: 1.1 });
 
     if (!reducedMotion()) {
-      // Parallax: la foto del estadio se desplaza vertical 8% al scrollear el viewport.
-      const tween = gsap.to(stadium, {
-        backgroundPositionY: "60%",
-        ease: "none",
-        scrollTrigger: {
-          trigger: stadium,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true,
+      const tween = gsap.fromTo(
+        stadium,
+        { backgroundPositionY: "50%" },
+        {
+          backgroundPositionY: "58%",
+          ease: "none",
+          scrollTrigger: {
+            trigger: stadium,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+          },
         },
-      });
+      );
       const st = tween.scrollTrigger;
       if (st) activeTriggers.push(st);
     }

@@ -6,6 +6,8 @@
  *  3. Confetti corto cuando aparece la clase `.is-confirmed` en el hero
  *     (lo dispara el toggle del store de Zustand a través del componente
  *     React — escuchamos vía MutationObserver para no acoplar a la lógica).
+ *  4. Cross-fade al cambiar el personaje previsualizado.
+ *  5. Fade-in de la franja inferior `.character-bottom`.
  *
  *  No toca la lógica de predicciones ni de selección. Sólo motion + feedback.
  */
@@ -46,8 +48,8 @@ async function fireConfetti() {
 
 function runEntry(root: HTMLElement): void {
   const hero = root.querySelector<HTMLElement>(".fighter-hero");
-  const rosterHeader = root.querySelector<HTMLElement>(".fighter-roster__header");
   const cards = root.querySelectorAll<HTMLElement>(".fighter-card");
+  const bottom = root.querySelector<HTMLElement>(".character-bottom");
 
   if (reducedMotion()) return;
 
@@ -56,14 +58,6 @@ function runEntry(root: HTMLElement): void {
       hero,
       { opacity: 0, x: -28, filter: "blur(10px)" },
       { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out" },
-    );
-  }
-
-  if (rosterHeader) {
-    gsap.fromTo(
-      rosterHeader,
-      { opacity: 0, y: -12 },
-      { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", delay: 0.1 },
     );
   }
 
@@ -78,8 +72,16 @@ function runEntry(root: HTMLElement): void {
         duration: 0.55,
         stagger: { each: 0.04, from: "random" },
         ease: "back.out(1.6)",
-        delay: 0.25,
+        delay: 0.2,
       },
+    );
+  }
+
+  if (bottom) {
+    gsap.fromTo(
+      bottom,
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.5 },
     );
   }
 }
@@ -134,6 +136,11 @@ function attachPortraitCrossFade(root: HTMLElement): void {
 export function initCharacterMotion(): void {
   const root = document.querySelector<HTMLElement>(".view-character-select");
   if (!root) return;
+  const pendingIsland = root.querySelector<HTMLElement>("astro-island[ssr]");
+  if (pendingIsland) {
+    pendingIsland.addEventListener("astro:hydrate", () => window.setTimeout(() => initCharacterMotion(), 120), { once: true });
+    return;
+  }
 
   // Limpia observers de un mount anterior (SPA-nav).
   activeObservers.forEach((o) => o.disconnect());
@@ -152,7 +159,7 @@ export function initCharacterMotion(): void {
     }
   };
 
-  tryRun();
+  window.setTimeout(() => tryRun(), 120);
 }
 
 if (typeof document !== "undefined") {

@@ -1,40 +1,73 @@
 ---
 /**
- * F06 — Estadio como footer cinematográfico, no protagonista.
+ * Sede del partido — franja cinematográfica integrada (en flujo, no absolute).
  *
- * Banda inferior con silueta de gradas (CSS puro) + nombre del estadio
- * real correspondiente al partido. Si no hay data, mantiene fallback
- * sin inventar nombres.
+ * Foto real del estadio como background con degradado superior que funde
+ * con el bloque previo, viñetas laterales y overlay vertical oscuro.
  */
 import { getFeaturedMatch } from "@data/worldcup/matches";
-import { getStadium } from "@data/worldcup/stadiums";
+import { getStadium, getStadiumImagePath } from "@data/worldcup/stadiums";
 
 const match = getFeaturedMatch();
 const stadium = getStadium(match.venueId);
+const stadiumImage = stadium ? getStadiumImagePath(stadium.id) : null;
+const inlineStyle = stadiumImage ? `--stadium-image: url('${stadiumImage}')` : undefined;
+const capacityFormatted = stadium ? stadium.capacity.toLocaleString("es-CL") : "";
 ---
 
-<footer class="stadium-footer" data-stadium={stadium?.id ?? "tbd"}>
-  <div class="stadium-footer__bowl" aria-hidden="true">
-    <span class="stadium-footer__field"></span>
-    <span class="stadium-footer__lights">
-      <span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span>
-    </span>
-  </div>
-
+<footer
+  class="stadium-footer"
+  data-stadium={stadium?.id ?? "tbd"}
+  data-has-image={stadiumImage ? "true" : "false"}
+  style={inlineStyle}
+>
   <div class="stadium-footer__copy">
-    <span class="stadium-footer__eyebrow">Estadio</span>
+    <span class="stadium-footer__eyebrow">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </svg>
+      Sede del partido
+    </span>
+
     {stadium ? (
       <>
         <span class="stadium-footer__name">{stadium.name}</span>
         <span class="stadium-footer__meta">
-          {stadium.city}, {stadium.country} · cap. {stadium.capacity.toLocaleString("es-CL")}
+          <span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 21h18" />
+              <path d="M5 21V8l7-4 7 4v13" />
+              <path d="M10 21v-6h4v6" />
+            </svg>
+            {stadium.city}
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 22V4l8-2 8 2v18" />
+              <path d="M4 12h16" />
+              <path d="M9 22V12" />
+              <path d="M15 22V12" />
+            </svg>
+            {stadium.country}
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            Capacidad {capacityFormatted}
+          </span>
         </span>
       </>
     ) : (
       <>
         <span class="stadium-footer__name stadium-footer__name--tbd">Sede por confirmar</span>
-        <span class="stadium-footer__meta">Cuando la FIFA fije el venue lo verás aquí.</span>
+        <span class="stadium-footer__meta">
+          <span>Cuando la FIFA fije el venue lo verás aquí.</span>
+        </span>
       </>
     )}
   </div>

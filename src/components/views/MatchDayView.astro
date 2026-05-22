@@ -1,20 +1,16 @@
 ---
 /**
- * F06 — Partido de la fecha: VS protagonista, estadio como footer.
+ * Partido de la fecha — previa épica.
  *
- * Layout reorganizado: hero arriba, contexto a la derecha, scene 3D
- * al final (pequeño, decorativo), footer cinematográfico abajo.
+ * Orden: Header → MatchDayHero (strip + VS card con countdown integrado)
+ *        → KeyPlayerPanel (franja "Lectura del partido")
+ *        → StadiumPanel (sede cinematográfica EN FLUJO, sin position absolute).
  */
 import "@styles/views/partido-fecha.css";
 import MatchDayHero from "@components/match-day/MatchDayHero.astro";
 import StadiumPanel from "@components/match-day/StadiumPanel.astro";
 import KeyPlayerPanel from "@components/match-day/KeyPlayerPanel.astro";
-import StadiumScene from "@components/match-day/StadiumScene.tsx";
-import CountdownIsland from "@components/match-day/CountdownIsland.tsx";
 import FlagRibbon from "@components/common/FlagRibbon.astro";
-import { getFeaturedMatch } from "@data/worldcup/matches";
-
-const featured = getFeaturedMatch();
 ---
 
 <section class="view-partido-fecha" data-section="partido-fecha">
@@ -27,19 +23,10 @@ const featured = getFeaturedMatch();
 
     <MatchDayHero />
 
-    <div class="match-day-grid">
-      <CountdownIsland kickoffISO={featured.kickoffAt} client:load />
-      <KeyPlayerPanel />
-    </div>
+    <KeyPlayerPanel />
 
-    <!-- Stadium 3D como complemento, pequeño y al fondo -->
-    <div class="match-day-3d" aria-hidden="false">
-      <StadiumScene client:only="react" />
-    </div>
+    <StadiumPanel />
   </div>
-
-  <!-- F06 — Estadio como footer cinematográfico, no protagonista -->
-  <StadiumPanel />
 </section>
 
 <script>

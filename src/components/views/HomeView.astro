@@ -4,11 +4,46 @@ import TrophyIntro from "@components/intro/TrophyIntro.astro";
 import { TEAMS } from "@data/worldcup/teams";
 
 const titleWords = ["POLLA", "MUNDIALERA"];
-const accentWord = "SECPLAN 2026";
 
 function splitLetters(word: string) {
   return Array.from(word).map((ch, idx) => ({ ch, idx }));
 }
+
+const playerRoute = [
+  {
+    number: "01",
+    title: "Elige tu jugador",
+    text: "Tu personaje es tu ficha mundialera.",
+  },
+  {
+    number: "02",
+    title: "Predice los 72 partidos",
+    text: "Completa tus marcadores de fase de grupos.",
+  },
+  {
+    number: "03",
+    title: "Desbloquea estadisticas",
+    text: "Cuando termines, veras las apuestas del resto.",
+  },
+];
+
+const supportLinks = [
+  {
+    href: "/equipos",
+    title: "Equipos",
+    text: "Album de selecciones y datos de cada equipo.",
+  },
+  {
+    href: "/reglas",
+    title: "Reglas",
+    text: "Como se puntua y como se juega.",
+  },
+  {
+    href: "/partido-fecha",
+    title: "Partido de la fecha",
+    text: "Revisa el proximo duelo y sus datos.",
+  },
+];
 
 const tickerTeams = TEAMS.slice(0, 24);
 ---
@@ -18,16 +53,9 @@ const tickerTeams = TEAMS.slice(0, 24);
   <div class="view-home__spotlights"></div>
   <canvas class="view-home__particles"></canvas>
 
-  <div class="view-home__stats">
-    <div class="view-home__stat-row"><span>SELECCIONES</span><strong>48</strong></div>
-    <div class="view-home__stat-row"><span>GRUPOS A–L</span><strong>12</strong></div>
-    <div class="view-home__stat-row"><span>PARTIDOS FASE GRUPOS</span><strong>72</strong></div>
-    <div class="view-home__stat-row"><span>SEDES</span><strong>16</strong></div>
-  </div>
-
   <div class="view-home__inner">
     <div class="view-home__copy">
-      <span class="view-home__eyebrow">SECPLAN · 2026</span>
+      <span class="view-home__eyebrow">SECPLAN 2026</span>
 
       <h1 class="view-home__title">
         {titleWords.map((word) => (
@@ -35,34 +63,41 @@ const tickerTeams = TEAMS.slice(0, 24);
             {splitLetters(word).map(({ ch }) => (
               <span class="view-home__title-letter">{ch}</span>
             ))}
-            <span class="view-home__title-letter">&nbsp;</span>
           </span>
         ))}
-        <span class="view-home__title-word view-home__title-word--accent">
-          {splitLetters(accentWord).map(({ ch }) => (
-            <span class="view-home__title-letter">{ch === " " ? " " : ch}</span>
-          ))}
-        </span>
       </h1>
 
-      <p class="view-home__subtitle">
-        El Mundial es solo una excusa.<br />
-        Predice 72 marcadores, elige tu personaje arcade, bloquea tus apuestas
-        y desbloquea las predicciones de los demás. Que gane el más mundialero.
-      </p>
+      <section class="view-home__route" aria-labelledby="home-route-title">
+        <h2 id="home-route-title">Ruta del jugador</h2>
+        <div class="view-home__route-grid">
+          {playerRoute.map((step) => (
+            <article class="view-home__route-card">
+              <span class="view-home__route-number">{step.number}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
-      <div class="view-home__actions">
-        <a href="/predicciones" class="view-home__cta" data-cta>
-          <span class="view-home__cta-label">Jugar</span>
-          <span class="view-home__cta-arrow">→</span>
-        </a>
-        <a href="/reglas" class="view-home__secondary">
-          <span>Ver reglas</span>
-        </a>
-      </div>
+      <nav class="view-home__support" aria-label="Accesos de apoyo">
+        {supportLinks.map((link) => (
+          <a href={link.href} class="view-home__support-card">
+            <span>{link.title}</span>
+            <p>{link.text}</p>
+          </a>
+        ))}
+      </nav>
     </div>
 
-    <TrophyIntro />
+    <aside class="view-home__side" aria-label="Meta del juego">
+      <TrophyIntro />
+
+      <a href="/personaje" class="view-home__cta" data-cta>
+        <span class="view-home__cta-label">Jugar</span>
+        <span class="view-home__cta-arrow">&gt;</span>
+      </a>
+    </aside>
   </div>
 
   <div class="view-home__ticker" aria-hidden="true">

@@ -8,9 +8,6 @@ interface Props {
 }
 
 const { team, index } = Astro.props;
-
-const chips = team.especial.tags.slice(0, 3);
-const primaryFormation = team.formaciones[0];
 ---
 
 <article
@@ -25,12 +22,6 @@ const primaryFormation = team.formaciones[0];
   aria-label={`Ver ficha de ${team.seleccion}`}
 >
   <div class="team-card__inner">
-    <span class="team-card__formation" aria-hidden="true">{primaryFormation}</span>
-
-    {team.esFavorito && (
-      <span class="team-card__badge" title="Candidato fuerte">★</span>
-    )}
-
     <TeamMotionFrame
       src={team.image}
       retina={team.imageRetina}
@@ -44,24 +35,13 @@ const primaryFormation = team.formaciones[0];
     <div class="team-card__body">
       <header class="team-card__head">
         <h3 class="team-card__name">{team.seleccion}</h3>
-        <span class="team-card__meta">
-          <span class="team-card__conf">Grupo {team.groupCode}</span>
-          <span class="team-card__sep">·</span>
-          <span class="team-card__cat">{team.confederacion}</span>
-        </span>
+        <span class="team-card__meta">{team.confederacion}</span>
       </header>
 
       <p class="team-card__hook">{team.titulo}</p>
-      <p class="team-card__sub">{team.informacion_secundaria}</p>
-
-      <ul class="team-card__chips" aria-label="Estilo">
-        {chips.map((tag) => (
-          <li class="team-card__chip">{tag}</li>
-        ))}
-      </ul>
     </div>
 
-    <span class="team-card__cta" aria-hidden="true">Abrir ficha -></span>
+    <span class="team-card__cta" aria-hidden="true">Ver ficha &rarr;</span>
   </div>
 
   <span class="team-card__edge" aria-hidden="true"></span>

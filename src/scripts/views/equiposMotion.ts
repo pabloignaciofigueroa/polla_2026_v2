@@ -21,6 +21,7 @@ interface PanelTeam {
   groupCode: string;
   formaciones: string[];
   titulo: string;
+  informacion_secundaria: string;
   informacion_terciaria: string;
   especial: {
     fortaleza: string;
@@ -67,19 +68,26 @@ export function initEquiposMotion(): void {
 
   const cards = Array.from(root.querySelectorAll<HTMLElement>(".team-card"));
 
-  runEntryTimeline(root, cards);
+  runEntryTimeline(root);
+  attachGroupReveal(root);
   attachCardInteractions(cards);
   attachPanel(cards);
 }
 
-function runEntryTimeline(root: HTMLElement, cards: HTMLElement[]) {
+function runEntryTimeline(root: HTMLElement) {
   const eyebrow = root.querySelector<HTMLElement>(".view-equipos__eyebrow");
   const title = root.querySelector<HTMLElement>(".view-equipos__title");
   const subtitle = root.querySelector<HTMLElement>(".view-equipos__subtitle");
-  const groupTitles = Array.from(root.querySelectorAll<HTMLElement>(".team-group__title"));
+  const metrics = root.querySelector<HTMLElement>(".view-equipos__metrics");
+  const visibleGroups = Array.from(root.querySelectorAll<HTMLElement>('.team-group[data-visible="true"]'));
+  const visibleGroupTitles = visibleGroups
+    .map((group) => group.querySelector<HTMLElement>(".team-group__header"))
+    .filter((element): element is HTMLElement => Boolean(element));
+  const visibleCards = visibleGroups.flatMap((group) => Array.from(group.querySelectorAll<HTMLElement>(".team-card")));
+  const revealButton = root.querySelector<HTMLElement>("[data-team-reveal]");
 
   if (prefersReducedMotion()) {
-    gsap.set([eyebrow, title, subtitle, ...groupTitles, ...cards], {
+    gsap.set([eyebrow, title, subtitle, metrics, ...visibleGroupTitles, ...visibleCards, revealButton], {
       opacity: 1,
       clearProps: "transform,filter",
     });
@@ -98,46 +106,62 @@ function runEntryTimeline(root: HTMLElement, cards: HTMLElement[]) {
     );
   }
   if (subtitle) tl.fromTo(subtitle, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4 }, "<0.2");
-  if (groupTitles.length) {
-    tl.fromTo(groupTitles, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.035 }, "<0.1");
+  if (metrics) tl.fromTo(metrics, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35 }, "<0.05");
+  if (visibleGroupTitles.length) {
+    tl.fromTo(visibleGroupTitles, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.04 }, "<0.08");
   }
-  // Cards: las primeras visibles entran con la timeline inicial.
-  // El resto se revela al cruzar el viewport via ScrollTrigger.
-  if (cards.length) {
-    const VISIBLE_AT_START = 12;
-    const firstBatch = cards.slice(0, VISIBLE_AT_START);
-    const restBatch = cards.slice(VISIBLE_AT_START);
-
+  if (visibleCards.length) {
     tl.fromTo(
-      firstBatch,
-      { opacity: 0, y: 42, rotateX: -16, scale: 0.94 },
-      { opacity: 1, y: 0, rotateX: 0, scale: 1, duration: 0.55, ease: "back.out(1.25)", stagger: 0.04 },
+      visibleCards,
+      { opacity: 0, y: 28, rotateX: -10, scale: 0.96 },
+      { opacity: 1, y: 0, rotateX: 0, scale: 1, duration: 0.42, ease: "power3.out", stagger: 0.035 },
       "<0.05",
     );
-
-    if (restBatch.length) {
-      // Estado inicial oculto para las que no entran en la primera tanda.
-      gsap.set(restBatch, { opacity: 0, y: 42, rotateX: -16, scale: 0.94 });
-      // ScrollTrigger por bloques: cuando una card cruza el 88% del viewport, entra.
-      import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
-        ScrollTrigger.batch(restBatch, {
-          start: "top 88%",
-          onEnter: (batch) =>
-            gsap.to(batch, {
-              opacity: 1,
-              y: 0,
-              rotateX: 0,
-              scale: 1,
-              duration: 0.55,
-              ease: "back.out(1.25)",
-              stagger: 0.05,
-              overwrite: "auto",
-            }),
-          once: true,
-        });
-      });
-    }
   }
+  if (revealButton) tl.fromTo(revealButton, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28 }, "<0.12");
+}
+
+function attachGroupReveal(root: HTMLElement): void {
+  const groups = Array.from(root.querySelectorAll<HTMLElement>(".team-group"));
+  const revealButton = root.querySelector<HTMLButtonElement>("[data-team-reveal]");
+  if (!groups.length || !revealButton) return;
+
+  const updateButton = () => {
+    const hiddenGroups = groups.filter((group) => group.hidden);
+    revealButton.hidden = hiddenGroups.length === 0;
+    revealButton.disabled = hiddenGroups.length === 0;
+  };
+
+  updateButton();
+
+  const onReveal = () => {
+    const nextGroups = groups.filter((group) => group.hidden).slice(0, 2);
+    if (!nextGroups.length) return;
+
+    nextGroups.forEach((group) => {
+      group.hidden = false;
+      group.dataset.visible = "true";
+      group.setAttribute("aria-hidden", "false");
+    });
+
+    const nextCards = nextGroups.flatMap((group) => Array.from(group.querySelectorAll<HTMLElement>(".team-card")));
+    const nextHeaders = nextGroups
+      .map((group) => group.querySelector<HTMLElement>(".team-group__header"))
+      .filter((element): element is HTMLElement => Boolean(element));
+
+    if (!prefersReducedMotion()) {
+      gsap.fromTo(
+        [...nextHeaders, ...nextCards],
+        { opacity: 0, y: 22, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "power3.out", stagger: 0.035, overwrite: "auto" },
+      );
+    }
+
+    updateButton();
+  };
+
+  revealButton.addEventListener("click", onReveal);
+  state.disposers.push(() => revealButton.removeEventListener("click", onReveal));
 }
 
 function attachCardInteractions(cards: HTMLElement[]) {
@@ -279,6 +303,7 @@ function renderPanelTeam(panel: HTMLElement, team: PanelTeam) {
   setText(panel, "[data-team-name]", team.seleccion);
   setText(panel, "[data-team-hook]", team.titulo);
   setText(panel, "[data-team-tertiary]", team.informacion_terciaria);
+  setText(panel, "[data-team-description]", team.informacion_secundaria);
   setText(panel, "[data-team-strength]", team.especial.fortaleza);
   setText(panel, "[data-team-risk]", team.especial.riesgo);
   setText(panel, "[data-team-tone]", team.especial.tono_visual);
@@ -325,12 +350,12 @@ function animatePanel(panel: HTMLElement) {
 
   const frame = content.querySelector<HTMLElement>(".team-panel__frame");
   const titleBlock = content.querySelector<HTMLElement>(".team-panel__title-block");
-  const sections = Array.from(content.querySelectorAll<HTMLElement>(".team-panel__terciaria, .team-panel__cell, .team-panel__section"));
+  const sections = Array.from(content.querySelectorAll<HTMLElement>(".team-panel__terciaria, .team-panel__description, .team-panel__cell, .team-panel__section"));
 
   const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-  if (frame) tl.fromTo(frame, { opacity: 0, scale: 0.85, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: "back.out(1.6)" }, 0.15);
-  if (titleBlock) tl.fromTo(titleBlock, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4 }, "<0.05");
-  if (sections.length) tl.fromTo(sections, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.38, stagger: 0.045 }, "<0.08");
+  if (frame) tl.fromTo(frame, { opacity: 0, scale: 0.95, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.3 }, 0.08);
+  if (titleBlock) tl.fromTo(titleBlock, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.26 }, "<0.04");
+  if (sections.length) tl.fromTo(sections, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.24, stagger: 0.035 }, "<0.06");
 }
 
 function fireFavoriteConfetti(sheet: HTMLElement) {

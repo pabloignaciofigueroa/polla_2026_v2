@@ -9,14 +9,40 @@ import FlagRibbon from "@components/common/FlagRibbon.astro";
   <FlagRibbon section="predicciones" />
 
   <div class="view-predicciones__inner">
-    <header class="view-predicciones__header">
+    <header class="view-predicciones__header view-character__hero">
       <h1 class="view-predicciones__title">Elige personaje</h1>
       <p class="view-predicciones__subtitle">
-        Escoge tu jugador SECPLAN antes de entrar a la cabina
+        Elige tu jugador antes de entrar a la cancha
       </p>
     </header>
 
-    <CharacterScreenIsland client:only="react" />
+    <CharacterScreenIsland client:load />
+
+    <footer class="character-bottom" aria-label="Identidad del jugador">
+      <div class="character-bottom__identity">
+        <span class="character-bottom__icon character-bottom__icon--shield" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </span>
+        <div class="character-bottom__copy">
+          <strong>Tu identidad. Tu polla. Tu legado.</strong>
+          <p>Elige bien, esta será tu identidad en la Polla Mundialera.</p>
+        </div>
+      </div>
+
+      <div class="character-bottom__warning">
+        <span class="character-bottom__icon character-bottom__icon--info" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v.01" />
+            <path d="M11 12h1v4h1" />
+          </svg>
+        </span>
+        <p>Una vez confirmada tu elección, no podrás cambiar de jugador.</p>
+      </div>
+    </footer>
   </div>
 </section>
 

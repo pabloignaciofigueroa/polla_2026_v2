@@ -74,11 +74,11 @@ function attachGroupChangeObserver(root: HTMLElement): void {
   // Cuando React re-renderiza el contenedor de partidos al cambiar de grupo,
   // los hijos cambian. Detectamos esos cambios y animamos la nueva tanda.
   const candidates = root.querySelectorAll<HTMLElement>(
-    ".match-selector, .wizard__matches, .prediction-grid, .wizard__cockpit-body",
+    ".cabin__matches, .match-selector, .wizard__matches, .prediction-grid, .wizard__cockpit-body",
   );
   if (!candidates.length) {
-    // Fallback: observar todo el wizard una sola vez.
-    const wizard = root.querySelector<HTMLElement>(".wizard");
+    // Fallback: observar todo el wizard/cabin una sola vez.
+    const wizard = root.querySelector<HTMLElement>(".view-predicciones__cabin, .wizard");
     if (wizard) observe(wizard);
     return;
   }
@@ -100,6 +100,9 @@ function attachGroupChangeObserver(root: HTMLElement): void {
 function runEntry(root: HTMLElement): void {
   const title = root.querySelector<HTMLElement>(".view-predicciones__title");
   const subtitle = root.querySelector<HTMLElement>(".view-predicciones__subtitle");
+  const topbar = root.querySelector<HTMLElement>(".cabin__topbar");
+  const qualified = root.querySelector<HTMLElement>(".cabin__qualified");
+  const footer = root.querySelector<HTMLElement>(".cabin__footer");
 
   const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
@@ -115,9 +118,23 @@ function runEntry(root: HTMLElement): void {
     tl.fromTo(subtitle, { opacity: 0 }, { opacity: 1, duration: 0.5 }, "<0.1");
   }
 
+  if (topbar && !reducedMotion()) {
+    tl.fromTo(topbar, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.5 }, "<0.1");
+  }
+
+  if (qualified && !reducedMotion()) {
+    tl.fromTo(qualified, { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.55 }, "<0.05");
+  }
+
+  if (footer && !reducedMotion()) {
+    tl.fromTo(footer, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5 }, "<");
+  }
+
   // Tras montar el wizard React, animar la primera tanda de filas.
   const tryRows = (attempt = 0) => {
-    const container = root.querySelector<HTMLElement>(".match-selector, .wizard__matches, .wizard");
+    const container = root.querySelector<HTMLElement>(
+      ".cabin__matches, .match-selector, .wizard__matches, .wizard",
+    );
     if (container?.querySelector(".match-row, .match-selector__item")) {
       animateMatchRows(container, 0.05);
       return;
@@ -130,6 +147,11 @@ function runEntry(root: HTMLElement): void {
 export function initPrediccionesMotion(): void {
   const root = document.querySelector<HTMLElement>(".view-predicciones");
   if (!root) return;
+  const pendingIsland = root.querySelector<HTMLElement>("astro-island[ssr]");
+  if (pendingIsland) {
+    pendingIsland.addEventListener("astro:hydrate", () => initPrediccionesMotion(), { once: true });
+    return;
+  }
   cleanup();
 
   runEntry(root);

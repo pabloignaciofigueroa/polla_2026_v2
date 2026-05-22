@@ -1,11 +1,7 @@
 ---
 import "@styles/views/estadisticas.css";
-import AutoFillExplanation from "@components/stats/AutoFillExplanation.astro";
-import DataCenterIsland from "@components/stats/DataCenterIsland.tsx";
-import StatsLockGate from "@components/stats/StatsLockGate.tsx";
-import OtherPredictionsTable from "@components/ranking/OtherPredictionsTable.tsx";
-import RankingIsland from "@components/ranking/RankingIsland.tsx";
 import FlagRibbon from "@components/common/FlagRibbon.astro";
+import StatsLockGate from "@components/stats/StatsLockGate.tsx";
 ---
 
 <section class="view-estadisticas" data-section="estadisticas">
@@ -14,81 +10,33 @@ import FlagRibbon from "@components/common/FlagRibbon.astro";
 
   <div class="view-estadisticas__inner">
     <header class="view-estadisticas__hero">
-      <p class="view-estadisticas__eyebrow">Seccion madre · Data center</p>
+      <p class="view-estadisticas__eyebrow">Sección madre · Data center</p>
+
       <div class="view-estadisticas__hero-row">
         <div>
-          <h1 class="view-estadisticas__title">Estadisticas</h1>
+          <h1 class="view-estadisticas__title">Estadísticas</h1>
           <p class="view-estadisticas__subtitle">
-            Ver otros se fusiona aqui. Una sola pantalla para comparar, leer tendencias y revisar ranking.
+            Completa tu cartón para desbloquear la inteligencia de la comunidad.
           </p>
         </div>
-        <span class="view-estadisticas__unlock-chip">Anti-copia activo</span>
+
+        <aside class="view-estadisticas__unlock-chip" aria-label="Anti-copia activo">
+          <span class="view-estadisticas__unlock-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img">
+              <path d="M7 10V7a5 5 0 0 1 10 0v3"></path>
+              <rect x="5" y="10" width="14" height="10" rx="2"></rect>
+              <path d="M12 14v3"></path>
+            </svg>
+          </span>
+          <span>
+            <strong>Anti-copia activo</strong>
+            <small>Los datos se habilitan al confirmar tu cartón.</small>
+          </span>
+        </aside>
       </div>
     </header>
 
-    <nav class="stats-tabs" aria-label="Vistas de estadisticas">
-      <a href="#resumen" class="stats-tabs__tab is-active">Resumen</a>
-      <a href="#comparar" class="stats-tabs__tab">Comparar</a>
-      <a href="#tendencias" class="stats-tabs__tab">Tendencias</a>
-      <a href="#elegidas" class="stats-tabs__tab">Predicciones mas elegidas</a>
-      <a href="#ranking" class="stats-tabs__tab">Ranking</a>
-    </nav>
-
-    <div class="stats-cloud-grid" id="resumen">
-      <section class="stats-cloud-card stats-cloud-card--main" id="comparar">
-        <header class="stats-cloud-card__head">
-          <div>
-            <span class="stats-cloud-card__eyebrow">Estado desbloqueado</span>
-            <h2>Tu carton vs comunidad</h2>
-          </div>
-          <span class="data-panel__status">12 / 14 cartones bloqueados</span>
-        </header>
-
-        <StatsLockGate compact client:load>
-          <DataCenterIsland client:load />
-
-          <div class="stats-data-stack" id="elegidas">
-            <div class="data-panel">
-              <div class="data-panel__header">
-                <span class="data-panel__title">Predicciones de los demas</span>
-                <span class="data-panel__status">desbloqueado</span>
-              </div>
-              <OtherPredictionsTable client:load />
-            </div>
-
-            <div class="data-panel" id="ranking">
-              <div class="data-panel__header">
-                <span class="data-panel__title">Ranking en tiempo real</span>
-                <span class="data-panel__status">live</span>
-              </div>
-              <RankingIsland client:load />
-            </div>
-          </div>
-        </StatsLockGate>
-      </section>
-
-      <aside class="stats-cloud-card stats-cloud-card--locked">
-        <span class="stats-cloud-card__eyebrow">Estado bloqueado</span>
-        <h2>Primero apuesta. Despues miras.</h2>
-        <p>
-          Las estadisticas sensibles se abren cuando confirmas tu carton. Asi nadie copia antes de jugar.
-        </p>
-        <ul class="stats-lock-list">
-          <li>Predicciones de otros 13 cartones</li>
-          <li>Tendencias comunidad</li>
-          <li>Ranking global</li>
-          <li>Mapa de Lone Wolf</li>
-        </ul>
-        <div class="stats-cloud-actions">
-          <a href="/predicciones" class="stats-cloud-cta">Ir a predicciones</a>
-          <a href="/reglas" class="stats-cloud-link">Ver reglas</a>
-        </div>
-      </aside>
-    </div>
-
-    <section class="stats-reference" id="tendencias">
-      <AutoFillExplanation />
-    </section>
+    <StatsLockGate client:load />
   </div>
 </section>
 

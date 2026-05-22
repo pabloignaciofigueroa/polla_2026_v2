@@ -1,48 +1,48 @@
 ---
 import "@styles/views/reglas.css";
 import RulesBoard from "@components/rules/RulesBoard.astro";
-import RulesCard from "@components/rules/RulesCard.astro";
-import ScoringTable from "@components/rules/ScoringTable.astro";
-import LoneWolfExplainer from "@components/rules/LoneWolfExplainer.astro";
 import FlagRibbon from "@components/common/FlagRibbon.astro";
 ---
 
 <section class="view-reglas" data-section="reglas">
-  <div class="view-reglas__stars"></div>
+  <div class="view-reglas__stars" aria-hidden="true"></div>
+  <div class="view-reglas__hud-lines" aria-hidden="true"></div>
   <FlagRibbon section="reglas" />
 
   <div class="view-reglas__inner">
-    <p class="view-reglas__eyebrow">Tutorial · Nivel 1</p>
-    <h1 class="view-reglas__title">
-      Antes de jugar,<br /><span class="view-reglas__title-accent">entiende las reglas.</span>
-    </h1>
+    <header class="view-reglas__hero">
+      <div class="view-reglas__copy">
+        <p class="view-reglas__eyebrow">TUTORIAL &middot; NIVEL 1</p>
+        <h1 class="view-reglas__title">
+          ANTES DE JUGAR,<br /><span class="view-reglas__title-accent">ENTIENDE LAS REGLAS.</span>
+        </h1>
+        <p class="view-reglas__subtitle">
+          <strong>5</strong> reglas clave para dominar la polla mundialera.
+        </p>
+      </div>
 
-    <!--
-      F05 — Tablero arcade: 5 tarjetas con stagger animation (reglasMotion).
-      Reemplaza la lista anterior de párrafos por un tutorial visual.
-    -->
+      <aside class="rules-hud-seal" aria-label="Domina el juego y gana gloria">
+        <div class="rules-hud-seal__crest" aria-hidden="true">
+          <span class="rules-hud-seal__cup"></span>
+        </div>
+        <p>
+          <span>Domina el juego</span>
+          <strong>Y gana gloria</strong>
+        </p>
+      </aside>
+    </header>
+
     <RulesBoard />
 
-    <details class="rules-detail" data-collapsed>
-      <summary>Tabla detallada de puntajes</summary>
-      <RulesCard title="Tabla de puntajes">
-        <ScoringTable />
-      </RulesCard>
-
-      <LoneWolfExplainer />
-
-      <RulesCard title="Edición antes de confirmar">
-        <ul class="rules-card__list">
-          <li>Cambia personaje, marcadores, 1°/2°, lo que quieras.</li>
-          <li>Usa Random o Estadística cuantas veces sea necesario.</li>
-          <li>Una vez que confirmas, solo el Admin puede corregir excepcionalmente.</li>
-        </ul>
-      </RulesCard>
-    </details>
-
     <footer class="view-reglas__cta-row">
-      <p class="view-reglas__hint">✦ Listo. Ya entiendes el juego.</p>
-      <a href="/predicciones" class="view-reglas__cta">▶ Empezar a predecir</a>
+      <p class="view-reglas__hint">
+        <span aria-hidden="true">&#10003;</span>
+        <strong>Listo. Ya entiendes el juego.</strong>
+        Es tu turno de entrar a la cancha.
+      </p>
+      <a href="/personaje" class="view-reglas__cta fx-press" data-rules-cta>
+        ELEGIR JUGADOR
+      </a>
     </footer>
   </div>
 </section>

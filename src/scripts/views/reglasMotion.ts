@@ -1,54 +1,100 @@
 import { gsap } from "gsap";
 import { reducedMotion } from "@scripts/commonMotion";
 
+const PREDICTIONS_STORAGE_KEY = "secplan2026::predictions";
+
+interface PersistedPredictions {
+  state?: {
+    participantId?: string | null;
+    characterId?: string | null;
+  };
+}
+
+function hasConfirmedPlayer(): boolean {
+  try {
+    const raw = window.localStorage.getItem(PREDICTIONS_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as PersistedPredictions;
+    return Boolean(parsed.state?.participantId && parsed.state?.characterId);
+  } catch {
+    return false;
+  }
+}
+
+function syncRulesCta(root: HTMLElement): void {
+  const cta = root.querySelector<HTMLAnchorElement>("[data-rules-cta]");
+  if (!cta) return;
+
+  if (hasConfirmedPlayer()) {
+    cta.href = "/predicciones";
+    cta.textContent = "EMPEZAR A PREDECIR";
+    cta.dataset.target = "predicciones";
+    return;
+  }
+
+  cta.href = "/personaje";
+  cta.textContent = "ELEGIR JUGADOR";
+  cta.dataset.target = "personaje";
+}
+
 export function initReglasMotion(): void {
   const root = document.querySelector<HTMLElement>(".view-reglas");
   if (!root) return;
 
+  syncRulesCta(root);
+
   const eyebrow = root.querySelector<HTMLElement>(".view-reglas__eyebrow");
   const title = root.querySelector<HTMLElement>(".view-reglas__title");
-  if (eyebrow) gsap.fromTo(eyebrow, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" });
-  if (title) {
-    gsap.fromTo(title, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", delay: 0.05 });
-  }
-
-  // Tablero arcade: entrada con stagger sin tocar el transform final (el CSS controla el offset Y por nth-child via --card-offset).
-  const boardCards = root.querySelectorAll<HTMLElement>("[data-rules-card]");
-  if (boardCards.length && !reducedMotion()) {
-    gsap.fromTo(
-      boardCards,
-      { opacity: 0, y: 40, scale: 0.88, rotateZ: -3 },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        rotateZ: 0,
-        duration: 0.6,
-        stagger: 0.1,
-        ease: "back.out(1.7)",
-        delay: 0.2,
-        clearProps: "transform,y,scale,rotateZ", // devuelve control al CSS (--card-offset).
-      },
-    );
-  }
-
-  const legacyCards = root.querySelectorAll<HTMLElement>(".rules-card:not(.rules-card--board)");
-  if (legacyCards.length) {
-    gsap.fromTo(
-      legacyCards,
-      { opacity: 0, y: 32 },
-      { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power3.out", delay: 0.55 },
-    );
-  }
-
+  const subtitle = root.querySelector<HTMLElement>(".view-reglas__subtitle");
+  const seal = root.querySelector<HTMLElement>(".rules-hud-seal");
+  const boardCards = Array.from(root.querySelectorAll<HTMLElement>("[data-rules-card]"));
+  const scoreCard = root.querySelector<HTMLElement>("[data-featured-card='true']");
   const ctaRow = root.querySelector<HTMLElement>(".view-reglas__cta-row");
-  if (ctaRow) {
-    gsap.fromTo(ctaRow, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out", delay: 1.1 });
+
+  if (reducedMotion()) {
+    gsap.set([eyebrow, title, subtitle, seal, ...boardCards, ctaRow], {
+      opacity: 1,
+      clearProps: "transform,filter",
+    });
+    return;
   }
+
+  const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+  if (eyebrow) tl.fromTo(eyebrow, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.32 });
+  if (title) {
+    tl.fromTo(
+      title,
+      { opacity: 0, y: 22, filter: "blur(8px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.48 },
+      "<0.04",
+    );
+  }
+  if (subtitle) tl.fromTo(subtitle, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28 }, "<0.12");
+  if (seal) tl.fromTo(seal, { opacity: 0, y: 18, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.36 }, "<0.02");
+
+  if (boardCards.length) {
+    tl.fromTo(
+      boardCards,
+      { opacity: 0, y: 28, scale: 0.96 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.34, stagger: 0.045, clearProps: "transform" },
+      "<0.08",
+    );
+  }
+
+  if (scoreCard) {
+    tl.fromTo(
+      scoreCard.querySelectorAll<HTMLElement>(".rules-card__score-row"),
+      { opacity: 0, x: -14 },
+      { opacity: 1, x: 0, duration: 0.24, stagger: 0.035 },
+      "<0.12",
+    );
+  }
+
+  if (ctaRow) tl.fromTo(ctaRow, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.32 }, "<0.04");
 }
 
-// Re-anima al regresar a /reglas tras navegación SPA con ClientRouter.
-// after-swap solo dispara en SPA-nav (no en hard-load), evitando la doble entrada.
+// Re-aplica al volver a /reglas con Astro ClientRouter.
 if (typeof document !== "undefined") {
   document.addEventListener("astro:after-swap", () => initReglasMotion());
 }

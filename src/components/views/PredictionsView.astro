@@ -4,7 +4,7 @@ import PredictionWizardIsland from "@components/predictions/PredictionWizardIsla
 import FlagRibbon from "@components/common/FlagRibbon.astro";
 ---
 
-<section class="view-predicciones" data-section="predicciones">
+<section class="view-predicciones view-predicciones--carton" data-section="predicciones">
   <div class="view-predicciones__grid"></div>
   <FlagRibbon section="predicciones" />
 
@@ -12,11 +12,11 @@ import FlagRibbon from "@components/common/FlagRibbon.astro";
     <header class="view-predicciones__header">
       <h1 class="view-predicciones__title">Predicciones</h1>
       <p class="view-predicciones__subtitle">
-        72 partidos · 12 grupos · 48 selecciones · 1 trofeo
+        Completa tu cartón · 72 partidos · 12 grupos
       </p>
     </header>
 
-    <PredictionWizardIsland client:only="react" />
+    <PredictionWizardIsland client:load />
   </div>
 </section>
 

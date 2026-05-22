@@ -10,14 +10,20 @@ const teamsByGroup = GROUP_CODES.map((code) => ({
 ---
 
 <section class="team-grid-section" data-equipos-root>
-  <p class="team-grid-meta" data-team-counter aria-live="polite">
-    <strong>{teams.length}</strong> selecciones agrupadas por grupo mundialista
-  </p>
-
   <div class="team-groups" data-team-grid>
-    {teamsByGroup.map((group) => (
-      <section class="team-group" data-team-group={group.code}>
-        <h2 class="team-group__title">Grupo {group.code}</h2>
+    {teamsByGroup.map((group, groupIndex) => (
+      <section
+        class="team-group"
+        data-team-group={group.code}
+        data-team-group-index={groupIndex}
+        data-visible={groupIndex < 2 ? "true" : "false"}
+        hidden={groupIndex >= 2}
+        aria-hidden={groupIndex >= 2 ? "true" : "false"}
+      >
+        <div class="team-group__header">
+          <h2 class="team-group__title">Grupo {group.code}</h2>
+          <span class="team-group__rule" aria-hidden="true"></span>
+        </div>
         <div class="team-group__grid">
           {group.teams.map((team, index) => (
             <TeamCard team={team} index={index} />
@@ -25,5 +31,12 @@ const teamsByGroup = GROUP_CODES.map((code) => ({
         </div>
       </section>
     ))}
+  </div>
+
+  <div class="team-groups__actions">
+    <button class="team-groups__more interactive" type="button" data-team-reveal>
+      Ver m&aacute;s grupos
+      <span aria-hidden="true">&#8595;</span>
+    </button>
   </div>
 </section>

@@ -3,23 +3,37 @@ import "@styles/views/equipos.css";
 import TeamGrid from "@components/equipos/TeamGrid.astro";
 import TeamDetailPanel from "@components/equipos/TeamDetailPanel.astro";
 import { TOTAL_EQUIPOS } from "@data/equipos";
+import { GROUP_CODES } from "@data/worldcup/groups";
 ---
 
 <section class="view-equipos" data-section="equipos">
   <div class="view-equipos__bg" aria-hidden="true">
     <span class="view-equipos__grid"></span>
+    <span class="view-equipos__pitch"></span>
     <span class="view-equipos__halo view-equipos__halo--a"></span>
     <span class="view-equipos__halo view-equipos__halo--b"></span>
   </div>
 
   <div class="view-equipos__inner">
     <header class="view-equipos__header">
-      <span class="view-equipos__eyebrow">Las {TOTAL_EQUIPOS} selecciones · Mundial 2026</span>
-      <h1 class="view-equipos__title">El Album</h1>
-      <p class="view-equipos__subtitle">
-        12 grupos · {TOTAL_EQUIPOS} selecciones · miniaturas enfocadas en rostros,
-        ficha individual y lectura rapida para votar mejor.
-      </p>
+      <div class="view-equipos__copy">
+        <span class="view-equipos__eyebrow">LAS {TOTAL_EQUIPOS} SELECCIONES &middot; MUNDIAL 2026</span>
+        <h1 class="view-equipos__title">EL &Aacute;LBUM</h1>
+        <p class="view-equipos__subtitle">
+          Explora el &aacute;lbum mundialero y abre cada ficha para leer su identidad de juego.
+        </p>
+      </div>
+
+      <dl class="view-equipos__metrics" aria-label="Resumen del album">
+        <div class="view-equipos__metric">
+          <dt>Grupos</dt>
+          <dd>{GROUP_CODES.length}</dd>
+        </div>
+        <div class="view-equipos__metric">
+          <dt>Selecciones</dt>
+          <dd>{TOTAL_EQUIPOS}</dd>
+        </div>
+      </dl>
     </header>
 
     <TeamGrid />
